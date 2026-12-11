@@ -1,0 +1,392 @@
+{
+    "title": "Bookingistic — Home consultation",
+    "type": "page",
+    "version": "0.4",
+    "page_settings": [],
+    "content": [
+        {
+            "id": "000000f5",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_direction": "column",
+                "flex_direction_mobile": "column",
+                "align_items": "center",
+                "gap": {
+                    "unit": "px",
+                    "size": 30
+                },
+                "background_background": "gradient",
+                "background_color": "#e9eef0",
+                "padding": {
+                    "unit": "px",
+                    "top": "72",
+                    "right": "6",
+                    "bottom": "72",
+                    "left": "6",
+                    "isLinked": false
+                },
+                "_title": "Home consultation — dark hero",
+                "background_color_b": "#a8c3d2",
+                "background_gradient_type": "linear",
+                "background_gradient_angle": {
+                    "unit": "deg",
+                    "size": 130,
+                    "sizes": []
+                }
+            },
+            "elements": [
+                {
+                    "id": "000000f2",
+                    "elType": "container",
+                    "settings": {
+                        "content_width": "full",
+                        "width": {
+                            "unit": "%",
+                            "size": 100
+                        },
+                        "flex_direction": "column",
+                        "justify_content": "center",
+                        "padding": {
+                            "unit": "px",
+                            "top": "28",
+                            "right": "24",
+                            "bottom": "28",
+                            "left": "24",
+                            "isLinked": false
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "000000ef",
+                            "elType": "widget",
+                            "settings": {
+                                "title": "Talk through the project before it begins.",
+                                "header_size": "h1",
+                                "title_color": "#000000",
+                                "align": "center",
+                                "_margin": {
+                                    "unit": "px",
+                                    "top": "0",
+                                    "right": "0",
+                                    "bottom": "18",
+                                    "left": "0",
+                                    "isLinked": false
+                                }
+                            },
+                            "elements": [],
+                            "widgetType": "heading"
+                        },
+                        {
+                            "id": "000000f0",
+                            "elType": "widget",
+                            "settings": {
+                                "editor": "<p>Book a consultation to discuss your home project and agree on a useful next step.</p>",
+                                "text_color": "#000000",
+                                "_margin": {
+                                    "unit": "px",
+                                    "top": "0",
+                                    "right": "0",
+                                    "bottom": "20",
+                                    "left": "0",
+                                    "isLinked": false
+                                }
+                            },
+                            "elements": [],
+                            "widgetType": "text-editor"
+                        },
+                        {
+                            "id": "000000f1",
+                            "elType": "widget",
+                            "settings": {
+                                "text": "Choose a time",
+                                "link": {
+                                    "url": "#bookingistic-reservation",
+                                    "is_external": "",
+                                    "nofollow": ""
+                                },
+                                "button_text_color": "#ffffff",
+                                "background_color": "#405f75",
+                                "border_radius": {
+                                    "unit": "px",
+                                    "top": "28",
+                                    "right": "28",
+                                    "bottom": "28",
+                                    "left": "28",
+                                    "isLinked": true
+                                },
+                                "align": "center"
+                            },
+                            "elements": [],
+                            "widgetType": "button"
+                        }
+                    ],
+                    "isInner": false
+                },
+                {
+                    "id": "000000f4",
+                    "elType": "container",
+                    "settings": {
+                        "content_width": "full",
+                        "width": {
+                            "unit": "%",
+                            "size": 82
+                        },
+                        "flex_direction": "column",
+                        "background_background": "classic",
+                        "background_color": "#ffffff",
+                        "border_radius": {
+                            "unit": "px",
+                            "top": "22",
+                            "right": "22",
+                            "bottom": "22",
+                            "left": "22",
+                            "isLinked": true
+                        },
+                        "padding": {
+                            "unit": "px",
+                            "top": "28",
+                            "right": "26",
+                            "bottom": "28",
+                            "left": "26",
+                            "isLinked": false
+                        },
+                        "box_shadow_box_shadow_type": "yes",
+                        "box_shadow_box_shadow": {
+                            "horizontal": 0,
+                            "vertical": 18,
+                            "blur": 50,
+                            "spread": 0,
+                            "color": "rgba(11,30,24,0.16)"
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "000000f3",
+                            "elType": "widget",
+                            "settings": {
+                                "service_id": "0",
+                                "service_slug": "",
+                                "require_explicit_service": "yes",
+                                "template": "minimal",
+                                "calendar_view": "list"
+                            },
+                            "elements": [],
+                            "widgetType": "bookingistic_form"
+                        }
+                    ],
+                    "isInner": false
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "000000fc",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_direction": "row",
+                "flex_direction_mobile": "column",
+                "flex_wrap": "wrap",
+                "gap": {
+                    "unit": "px",
+                    "size": 18
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "44",
+                    "right": "6",
+                    "bottom": "44",
+                    "left": "6",
+                    "isLinked": false
+                },
+                "_title": "What to expect"
+            },
+            "elements": [
+                {
+                    "id": "000000f7",
+                    "elType": "container",
+                    "settings": {
+                        "width": {
+                            "unit": "%",
+                            "size": 33.333
+                        },
+                        "flex_direction": "column",
+                        "justify_content": "center",
+                        "background_background": "classic",
+                        "background_color": "#ffffff",
+                        "border_radius": {
+                            "unit": "px",
+                            "top": "16",
+                            "right": "16",
+                            "bottom": "16",
+                            "left": "16",
+                            "isLinked": true
+                        },
+                        "padding": {
+                            "unit": "px",
+                            "top": "18",
+                            "right": "16",
+                            "bottom": "18",
+                            "left": "16",
+                            "isLinked": false
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "000000f6",
+                            "elType": "widget",
+                            "settings": {
+                                "title": "Choose a consultation",
+                                "header_size": "h3",
+                                "title_color": "#1b3026",
+                                "align": "center"
+                            },
+                            "elements": [],
+                            "widgetType": "heading"
+                        }
+                    ],
+                    "isInner": false
+                },
+                {
+                    "id": "000000f9",
+                    "elType": "container",
+                    "settings": {
+                        "width": {
+                            "unit": "%",
+                            "size": 33.333
+                        },
+                        "flex_direction": "column",
+                        "justify_content": "center",
+                        "background_background": "classic",
+                        "background_color": "#ffffff",
+                        "border_radius": {
+                            "unit": "px",
+                            "top": "16",
+                            "right": "16",
+                            "bottom": "16",
+                            "left": "16",
+                            "isLinked": true
+                        },
+                        "padding": {
+                            "unit": "px",
+                            "top": "18",
+                            "right": "16",
+                            "bottom": "18",
+                            "left": "16",
+                            "isLinked": false
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "000000f8",
+                            "elType": "widget",
+                            "settings": {
+                                "title": "Find a time to talk",
+                                "header_size": "h3",
+                                "title_color": "#1b3026",
+                                "align": "center"
+                            },
+                            "elements": [],
+                            "widgetType": "heading"
+                        }
+                    ],
+                    "isInner": false
+                },
+                {
+                    "id": "000000fb",
+                    "elType": "container",
+                    "settings": {
+                        "width": {
+                            "unit": "%",
+                            "size": 33.333
+                        },
+                        "flex_direction": "column",
+                        "justify_content": "center",
+                        "background_background": "classic",
+                        "background_color": "#ffffff",
+                        "border_radius": {
+                            "unit": "px",
+                            "top": "16",
+                            "right": "16",
+                            "bottom": "16",
+                            "left": "16",
+                            "isLinked": true
+                        },
+                        "padding": {
+                            "unit": "px",
+                            "top": "18",
+                            "right": "16",
+                            "bottom": "18",
+                            "left": "16",
+                            "isLinked": false
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "000000fa",
+                            "elType": "widget",
+                            "settings": {
+                                "title": "Share your project notes",
+                                "header_size": "h3",
+                                "title_color": "#1b3026",
+                                "align": "center"
+                            },
+                            "elements": [],
+                            "widgetType": "heading"
+                        }
+                    ],
+                    "isInner": false
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "000000ff",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_direction": "column",
+                "justify_content": "center",
+                "align_items": "center",
+                "background_background": "classic",
+                "background_color": "#f6f7f4",
+                "padding": {
+                    "unit": "px",
+                    "top": "56",
+                    "right": "12",
+                    "bottom": "56",
+                    "left": "12",
+                    "isLinked": false
+                },
+                "_title": "How booking works"
+            },
+            "elements": [
+                {
+                    "id": "000000fd",
+                    "elType": "widget",
+                    "settings": {
+                        "title": "A booking flow that keeps the next step clear.",
+                        "header_size": "h2",
+                        "title_color": "#1b3026",
+                        "align": "center"
+                    },
+                    "elements": [],
+                    "widgetType": "heading"
+                },
+                {
+                    "id": "000000fe",
+                    "elType": "widget",
+                    "settings": {
+                        "editor": "<p>Choose the service, date, and available time that suit you. Add your details and the team will follow up with the booking information.</p>",
+                        "text_color": "#53635b",
+                        "align": "center"
+                    },
+                    "elements": [],
+                    "widgetType": "text-editor"
+                }
+            ],
+            "isInner": false
+        }
+    ]
+}

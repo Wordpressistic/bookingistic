@@ -214,7 +214,7 @@
 
 		const state = {
 			serviceId: parseInt(root.dataset.serviceId, 10),
-			staffId: 0,
+			staffId: parseInt(root.dataset.staffId || '0', 10) || 0,
 			rescheduleId: parseInt(root.dataset.rescheduleId || '0', 10),
 			rescheduleToken: root.dataset.rescheduleToken || '',
 			tz: detectTz(),
@@ -386,7 +386,9 @@
 		}
 
 		function slotDate(slot) { return new Date(slot.start_utc.replace(' ', 'T') + 'Z'); }
-		function timeLabel(d) { return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); }
+		function timeLabel(d, showZone) {
+			return d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', ...(showZone ? { timeZoneName: 'short' } : {}) });
+		}
 
 		function renderSlots() {
 			slotsList.removeAttribute('aria-busy');
@@ -402,6 +404,11 @@
 			slotsEmpty.hidden = true;
 			slotsList.hidden = false;
 			const buttons = [];
+			const localTimeCounts = new Map();
+			state.availability.forEach((slot) => {
+				const label = timeLabel(slotDate(slot));
+				localTimeCounts.set(label, (localTimeCounts.get(label) || 0) + 1);
+			});
 			state.availability.forEach((slot, i) => {
 				const li = document.createElement('li');
 				li.style.setProperty('--i', String(Math.min(i, 16)));
@@ -409,7 +416,9 @@
 				btn.type = 'button';
 				btn.className = 'bookingistic-slot';
 				btn.setAttribute('aria-pressed', 'false');
-				btn.textContent = timeLabel(slotDate(slot));
+				const selectedTime = slotDate(slot);
+				const plainLabel = timeLabel(selectedTime);
+				btn.textContent = timeLabel(selectedTime, localTimeCounts.get(plainLabel) > 1);
 				btn.dataset.startUtc = slot.start_utc;
 				btn.addEventListener('click', () => {
 					press(buttons, btn);
@@ -418,7 +427,7 @@
 					const d = slotDate(slot);
 					const when = (i18n.atTime || '%1$s at %2$s')
 						.replace('%1$s', d.toLocaleDateString(undefined, { weekday: 'short' }))
-						.replace('%2$s', timeLabel(d));
+						.replace('%2$s', timeLabel(d, localTimeCounts.get(timeLabel(d)) > 1));
 					setCta(sprintf1(i18n.continueWith || 'Continue with %s', when) + ' →');
 				});
 				buttons.push(btn);
@@ -498,6 +507,7 @@
 					? (i18n.rescheduleConfirmed || 'Reschedule confirmed')
 					: (data.status === 'confirmed' ? (i18n.bookingConfirmed || 'Booking confirmed') : (i18n.bookingReceived || 'Booking received'));
 				successBody.textContent = data.message || (i18n.checkInbox || 'Check your inbox for the details.');
+				announce(successBody.textContent);
 
 				// Paid booking: surface the pay-now CTA (gateway connected)
 				// or a pay-later notice. payUrl is a signed link.

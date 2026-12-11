@@ -4,6 +4,8 @@
 tests/ export-ignore
 tools/ export-ignore
 wordpress-org-assets/ export-ignore
+artifacts/ export-ignore
+docs/ export-ignore
 CHANGELOG.md export-ignore
 CONTRIBUTING.md export-ignore
 SECURITY.md export-ignore

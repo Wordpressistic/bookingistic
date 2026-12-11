@@ -32,6 +32,12 @@ class Booking_Validator {
 		}
 
 		$end_utc = gmdate( 'Y-m-d H:i:s', $start_ts + ( $service['duration_minutes'] * 60 ) );
+		$start_utc = gmdate( 'Y-m-d H:i:s', $start_ts );
+		if ( ! Availability_Engine::is_scheduled_start( $service, $start_utc, $staff_id, $exclude_id ) ) {
+			return new \WP_Error( 'outside_working_hours', __( 'That time is outside the service working schedule.', 'bookingistic' ), [ 'status' => 422 ] );
+		}
+		$occupied_start_utc = gmdate( 'Y-m-d H:i:s', $start_ts - ( (int) $service['buffer_before'] * MINUTE_IN_SECONDS ) );
+		$occupied_end_utc   = gmdate( 'Y-m-d H:i:s', strtotime( $end_utc . ' UTC' ) + ( (int) $service['buffer_after'] * MINUTE_IN_SECONDS ) );
 
 		// Min notice / max advance.
 		$settings    = get_option( 'bookingistic_settings', [] );
@@ -46,7 +52,7 @@ class Booking_Validator {
 		}
 
 		// Double-booking guard.
-		if ( Booking_Repository::has_overlap( $service_id, $staff_id, gmdate( 'Y-m-d H:i:s', $start_ts ), $end_utc, $exclude_id ) ) {
+		if ( Booking_Repository::has_overlap( $service_id, $staff_id, $occupied_start_utc, $occupied_end_utc, $exclude_id ) ) {
 			return new \WP_Error( 'slot_taken', __( 'That slot is no longer available. Please pick another time.', 'bookingistic' ), [ 'status' => 409 ] );
 		}
 

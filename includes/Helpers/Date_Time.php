@@ -16,11 +16,15 @@ class Date_Time {
 
 	public static function site_timezone(): \DateTimeZone {
 		$settings = get_option( 'bookingistic_settings', [] );
-		$tz       = $settings['timezone'] ?? wp_timezone_string();
+		$tz       = ! empty( $settings['timezone'] ) ? $settings['timezone'] : wp_timezone_string();
 		try {
 			return new \DateTimeZone( $tz );
 		} catch ( \Throwable $e ) {
-			return new \DateTimeZone( 'UTC' );
+			try {
+				return new \DateTimeZone( wp_timezone_string() );
+			} catch ( \Throwable $fallback_error ) {
+				return new \DateTimeZone( 'UTC' );
+			}
 		}
 	}
 

@@ -114,13 +114,19 @@ class Reschedule_Manager {
 			return new \WP_Error( 'invalid_token', __( 'Invalid reschedule token.', 'bookingistic' ), [ 'status' => 403 ] );
 		}
 
+		$target_staff_id = $new_staff_id ?: (int) $booking['staff_id'];
+		$locked = Booking_Repository::begin_slot_lock( $target_staff_id, (int) $booking['service_id'] );
+		if ( ! $locked ) {
+			return new \WP_Error( 'slot_lock_unavailable', __( 'We could not safely reserve this time. Please try again.', 'bookingistic' ), [ 'status' => 503 ] );
+		}
 		$validation = Booking_Validator::validate_slot(
 			(int) $booking['service_id'],
 			$new_start_utc,
-			$new_staff_id ?: (int) $booking['staff_id'],
+			$target_staff_id,
 			$booking_id
 		);
 		if ( is_wp_error( $validation ) ) {
+			Booking_Repository::rollback_slot_lock();
 			return $validation;
 		}
 
@@ -129,10 +135,22 @@ class Reschedule_Manager {
 			[
 				'start_datetime' => $new_start_utc,
 				'end_datetime'   => $validation['end_utc'],
-				'staff_id'       => $new_staff_id ?: (int) $booking['staff_id'],
+				'staff_id'       => $target_staff_id,
 				'status'         => 'rescheduled',
 			]
 		);
+		if ( is_wp_error( $updated ) ) {
+			Booking_Repository::rollback_slot_lock();
+			return $updated;
+		}
+		if ( ! $updated || $new_start_utc !== $updated['start_datetime'] || $target_staff_id !== (int) $updated['staff_id'] || 'rescheduled' !== $updated['status'] ) {
+			Booking_Repository::rollback_slot_lock();
+			return new \WP_Error( 'booking_reschedule_failed', __( 'Could not save the new booking time. Please try again.', 'bookingistic' ), [ 'status' => 503 ] );
+		}
+		if ( ! Booking_Repository::commit_slot_lock() ) {
+			Booking_Repository::rollback_slot_lock();
+			return new \WP_Error( 'booking_reschedule_commit_failed', __( 'We could not confirm the new booking time. Please try again.', 'bookingistic' ), [ 'status' => 503 ] );
+		}
 
 		do_action( 'bookingistic_booking_rescheduled', $updated, null, null );
 
