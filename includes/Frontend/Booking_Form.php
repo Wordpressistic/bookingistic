@@ -33,6 +33,7 @@ class Booking_Form {
 
 		$booking_form_id = 'bookingistic-form-' . wp_unique_id();
 		$calendar_view   = $calendar; // Template variable name contract.
+		$default_staff_id = 1 === count( $assignable_staff ) ? (int) $assignable_staff[0]['id'] : 0;
 
 		ob_start();
 		include Template_Loader::form_template_path( $template );

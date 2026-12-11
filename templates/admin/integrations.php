@@ -22,6 +22,19 @@ $bookingistic_saved_slug = isset( $_GET['saved'] ) ? sanitize_key( wp_unslash( $
 	<?php if ( $bookingistic_saved_slug ) : ?>
 		<div class="notice notice-success"><p><?php esc_html_e( 'Integration settings saved.', 'bookingistic' ); ?></p></div>
 	<?php endif; ?>
+	<section class="bookingistic-integration" style="margin:20px 0;padding:20px;max-width:720px">
+		<h2><?php esc_html_e( 'Elementor', 'bookingistic' ); ?></h2>
+		<p><?php esc_html_e( 'Enable the Bookingistic Form widget for Elementor Free. The integration remains enabled by default for existing sites.', 'bookingistic' ); ?></p>
+		<form method="post">
+			<input type="hidden" name="bookingistic_admin_action" value="save_elementor_integration">
+			<?php wp_nonce_field( 'bookingistic_admin_elementor_integration' ); ?>
+			<label class="bookingistic-integration__check">
+				<input type="checkbox" name="elementor_enabled" value="1" <?php checked( $elementor_enabled ); ?>>
+				<?php esc_html_e( 'Enable Bookingistic Form widget', 'bookingistic' ); ?>
+			</label>
+			<p><button type="submit" class="button button-primary"><?php esc_html_e( 'Save', 'bookingistic' ); ?></button></p>
+		</form>
+	</section>
 
 	<div class="bookingistic-integrations">
 		<?php $bookingistic_card_index = 0; ?>

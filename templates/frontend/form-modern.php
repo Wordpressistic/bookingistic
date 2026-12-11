@@ -18,7 +18,7 @@ defined( 'ABSPATH' ) || exit;
 
 $bookingistic_is_reschedule = $reschedule_id > 0 && $reschedule_token !== '';
 ?>
-<div id="<?php echo esc_attr( $booking_form_id ); ?>" class="bookingistic-form bookingistic-form--modern" data-service-id="<?php echo esc_attr( $service['id'] ); ?>" data-calendar-view="<?php echo esc_attr( $calendar_view ); ?>"
+<div id="<?php echo esc_attr( $booking_form_id ); ?>" class="bookingistic-form bookingistic-form--modern" data-service-id="<?php echo esc_attr( $service['id'] ); ?>" data-staff-id="<?php echo esc_attr( $default_staff_id ); ?>" data-calendar-view="<?php echo esc_attr( $calendar_view ); ?>"
 	<?php if ( $bookingistic_is_reschedule ) : ?>
 		data-reschedule-id="<?php echo esc_attr( $reschedule_id ); ?>"
 		data-reschedule-token="<?php echo esc_attr( $reschedule_token ); ?>"

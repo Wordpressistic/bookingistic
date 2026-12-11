@@ -2,6 +2,22 @@
 
 All notable changes to Bookingistic are documented here (mirroring the WordPress.org `readme.txt` changelog). Releases are tagged `vX.Y.Z` on GitHub with downloadable zips; version snapshots live on the `release/X.Y.Z` branches.
 
+## 2.7.0 — 2026-12-11
+
+* Fixed: availability, booking admission and signed rescheduling now apply service before/after buffers using half-open interval boundaries; shared-staff conflicts are checked across services.
+* Hardening: booking admission and rescheduling take ordered service/staff locks, reject unavailable/non-InnoDB lock tables, and report booking update failures instead of signaling a successful reschedule.
+* New: Elementor can be disabled from Integrations without disabling the plugin. The setting defaults to enabled for existing sites. Existing Elementor widgets and shortcodes retain their legacy first-active service fallback.
+* Fixed: changing the Elementor integration setting clears Elementor's generated output and element caches, so saved widgets render again after the integration is re-enabled.
+* New: strict imported Elementor forms use a site-local service slug mapping and ignore portable numeric service IDs. Unconfigured forms render a setup message without falling back to another service.
+* New: 15 editable Elementor Free page templates for taxi, barbershop, tour guide, wellness, and home-service businesses, with no Elementor Pro widgets or remote assets.
+* New: a Bookingistic → Page Templates gallery creates mapped or safely unconfigured Elementor drafts, generates preview styling, and links to the live draft preview and Elementor editor.
+* Hardening: reject active caller-owned transactions before slot locking and return an error if database commit fails before firing booking success events.
+* Fixed: business hours, staff hours, holidays, day-off ranges, and staff daily limits now use the operator timezone. Customer calendar dates select intersecting operator-day slots and see them in the visitor timezone; booking confirmation and signed rescheduling recheck the operator schedule.
+* Fixed: slot generation steps through UTC instants across DST transitions, preserving distinct fall-back instants and skipping nonexistent spring-forward times.
+* Fixed: a service with one assigned staff member now submits that staff ID from the ordinary booking form. Availability REST reads no longer use a 30-second transient, so newly booked slots disappear immediately.
+
+Released to the WordPress.org plugin directory in SVN revision r3861314.
+
 ## 2.6.0 — 2026-10-27
 
 * New: premium booking-form design language across all four form designs and all three calendar views — elevated card, step progress ("Step 1 of 3"), service summary card with price pill, day tiles, time pills and a live "Continue with Tue at 1:30 PM →" button

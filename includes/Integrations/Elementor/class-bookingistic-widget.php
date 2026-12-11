@@ -62,6 +62,36 @@ class Bookingistic_Widget extends \Elementor\Widget_Base {
 				'type'    => \Elementor\Controls_Manager::SELECT,
 				'default' => '0',
 				'options' => $service_opts,
+				'condition' => [ 'require_explicit_service' => 'no' ],
+			]
+		);
+
+		$this->add_control(
+			'require_explicit_service',
+			[
+				'label'        => __( 'Require an explicit service mapping', 'bookingistic' ),
+				'type'         => \Elementor\Controls_Manager::SWITCHER,
+				'label_on'     => __( 'Yes', 'bookingistic' ),
+				'label_off'    => __( 'No', 'bookingistic' ),
+				'return_value' => 'yes',
+				'default'      => 'no',
+				'description'  => __( 'Use this for imported templates so they never silently book the first active service.', 'bookingistic' ),
+			]
+		);
+
+		$service_slug_opts = [ '' => __( 'Choose a service after importing', 'bookingistic' ) ];
+		foreach ( $services as $svc ) {
+			$service_slug_opts[ (string) $svc['slug'] ] = $svc['name'];
+		}
+		$this->add_control(
+			'service_slug',
+			[
+				'label'       => __( 'Imported template service mapping', 'bookingistic' ),
+				'type'        => \Elementor\Controls_Manager::SELECT,
+				'default'     => '',
+				'options'     => $service_slug_opts,
+				'condition'   => [ 'require_explicit_service' => 'yes' ],
+				'description' => __( 'This mapping is site-local. Choose the intended service after importing the template.', 'bookingistic' ),
 			]
 		);
 
@@ -102,17 +132,20 @@ class Bookingistic_Widget extends \Elementor\Widget_Base {
 		$settings = $this->get_settings_for_display();
 
 		$service_id = (int) ( $settings['service_id'] ?? 0 );
-		$service    = $service_id > 0 ? Service_Repository::find( $service_id ) : null;
-
-		if ( ! $service ) {
-			$services = Service_Repository::all( [ 'status' => 'active' ] );
-			$service  = $services[0] ?? null;
-		}
+		$strict_map = ( $settings['require_explicit_service'] ?? 'no' ) === 'yes';
+		$id_selected   = $service_id > 0 ? Service_Repository::find( $service_id ) : null;
+		$service_slug  = sanitize_title( $settings['service_slug'] ?? '' );
+		$slug_selected = $strict_map && $service_slug ? Service_Repository::find_by_slug( $service_slug ) : null;
+		$active         = ( ! $strict_map || ! $slug_selected || 'active' !== ( $slug_selected['status'] ?? '' ) )
+			? Service_Repository::all( [ 'status' => 'active' ] )
+			: [];
+		$service         = Elementor_Service_Resolver::resolve( $id_selected, $slug_selected, $active, $strict_map );
 
 		if ( ! $service || $service['status'] !== 'active' ) {
-			if ( \Elementor\Plugin::instance()->editor->is_edit_mode() ) {
-				echo '<div class="bookingistic-error">' . esc_html__( 'No active booking service found. Create one under Bookingistic → Services.', 'bookingistic' ) . '</div>';
-			}
+			$message = $strict_map
+				? __( 'Choose an active Bookingistic service for this imported template before publishing.', 'bookingistic' )
+				: __( 'No active booking service found. Create one under Bookingistic → Services.', 'bookingistic' );
+			echo '<div class="bookingistic-error">' . esc_html( $message ) . '</div>';
 			return;
 		}
 

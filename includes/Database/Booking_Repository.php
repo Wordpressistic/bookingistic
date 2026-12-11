@@ -19,32 +19,57 @@ class Booking_Repository {
 	}
 
 	/**
-	 * Serialize concurrent slot submissions per staff (or per service when
-	 * no staff is assigned): opens a transaction and takes a row lock on the
-	 * staff (or service) row, so two requests cannot both pass the overlap
+	 * Serialize concurrent slot submissions by service and, when assigned, by
+	 * staff. Locks are acquired in a stable order so requests for one service or
+	 * shared staff cannot both pass the overlap
 	 * check before either inserts. InnoDB required — on MyISAM or when a
 	 * transaction is already open the lock silently degrades to the
-	 * previous check-then-insert behavior.
+	 * previous check-then-insert behavior. An already active transaction is
+	 * rejected because START TRANSACTION would implicitly commit its owner.
 	 *
 	 * Pair with self::commit_slot_lock() / self::rollback_slot_lock().
 	 */
 	public static function begin_slot_lock( int $staff_id, int $service_id ): bool {
 		global $wpdb;
+		$tables = [ self::table(), Tables::services_table(), Tables::staff_table() ];
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Row-lock safety requires checking the live storage engine before every transaction.
+		$engines = $wpdb->get_results(
+			$wpdb->prepare( 'SHOW TABLE STATUS WHERE Name IN (%s, %s, %s)', $tables[0], $tables[1], $tables[2] ),
+			ARRAY_A
+		);
+		if ( ! is_array( $engines ) || count( $engines ) !== count( $tables ) ) {
+			return false;
+		}
+		foreach ( $engines as $table_status ) {
+			if ( 'InnoDB' !== ( $table_status['Engine'] ?? '' ) ) {
+				return false;
+			}
+		}
+		// Do not commit a transaction owned by a caller or another integration.
+		// MySQL and MariaDB expose this session state on supported WordPress DBs.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Detect active session transaction before acquiring slot locks.
+		$in_transaction = $wpdb->get_var( 'SELECT @@in_transaction' );
+		if ( null === $in_transaction || false === $in_transaction || 1 === (int) $in_transaction ) {
+			return false;
+		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Slot-lock transaction control (START TRANSACTION / SELECT ... FOR UPDATE / COMMIT / ROLLBACK); must hit the database live, never cacheable.
 		if ( $wpdb->query( 'START TRANSACTION' ) === false ) {
 			return false;
 		}
 
+		// Service lock first: assigned and unassigned bookings for the same
+		// service share capacity. Then lock staff so shared staff serialize
+		// across different services without creating a lock-order cycle.
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Slot-lock transaction control; live database operation.
+		$service_locked = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id = %d FOR UPDATE', Tables::services_table(), $service_id ) );
+		$staff_locked   = true;
 		if ( $staff_id > 0 ) {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Slot-lock transaction control (START TRANSACTION / SELECT ... FOR UPDATE / COMMIT / ROLLBACK); must hit the database live, never cacheable.
-			$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id = %d FOR UPDATE', Tables::staff_table(), $staff_id ) );
-		} else {
-			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Slot-lock transaction control (START TRANSACTION / SELECT ... FOR UPDATE / COMMIT / ROLLBACK); must hit the database live, never cacheable.
-			$locked = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id = %d FOR UPDATE', Tables::services_table(), $service_id ) );
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Slot-lock transaction control; live database operation.
+			$staff_locked = $wpdb->get_var( $wpdb->prepare( 'SELECT id FROM %i WHERE id = %d FOR UPDATE', Tables::staff_table(), $staff_id ) );
 		}
 
-		if ( null === $locked ) {
+		if ( null === $service_locked || false === $service_locked || null === $staff_locked || false === $staff_locked ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Slot-lock transaction control (START TRANSACTION / SELECT ... FOR UPDATE / COMMIT / ROLLBACK); must hit the database live, never cacheable.
 			$wpdb->query( 'ROLLBACK' );
 			return false;
@@ -53,15 +78,18 @@ class Booking_Repository {
 		return true;
 	}
 
-	public static function commit_slot_lock(): void {
+	public static function commit_slot_lock(): bool {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Transaction control for the slot lock; plugin cache groups are invalidated right after.
-		$wpdb->query( 'COMMIT' );
+		if ( false === $wpdb->query( 'COMMIT' ) ) {
+			return false;
+		}
 		// Rows written inside the transaction (and reads other requests cached
 		// before it ended) must not outlive it: invalidate after it ends.
 		foreach ( Cache::groups() as $cache_group ) {
 			wp_cache_delete( 'last_changed', $cache_group );
 		}
+		return true;
 	}
 
 	public static function rollback_slot_lock(): void {
@@ -174,8 +202,11 @@ class Booking_Repository {
 		}
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Write to the plugin's own custom table; its cache group is invalidated right after.
-		$wpdb->update( self::table(), $update, [ 'id' => $id ] );
+		$result = $wpdb->update( self::table(), $update, [ 'id' => $id ] );
 		wp_cache_delete( 'last_changed', Cache::BOOKINGS );
+		if ( false === $result ) {
+			return new \WP_Error( 'booking_update_failed', __( 'Could not update booking.', 'bookingistic' ) );
+		}
 		return self::find( $id );
 	}
 
@@ -194,24 +225,21 @@ class Booking_Repository {
 	public static function has_overlap( int $service_id, int $staff_id, string $start_utc, string $end_utc, int $exclude_id = 0 ): bool {
 		global $wpdb;
 		// Scope by staff when one is assigned, otherwise by service (whitelisted column).
-		$scope_column = $staff_id > 0 ? 'staff_id' : 'service_id';
-		$scope_value  = $staff_id > 0 ? $staff_id : $service_id;
 
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Double-booking overlap check; must read live data inside the slot lock, never a cached result.
+		$query = "SELECT COUNT(*) FROM %i AS b
+				INNER JOIN %i AS s ON s.id = b.service_id
+				WHERE ( ( %d > 0 AND ( b.staff_id = %d OR ( b.staff_id = 0 AND b.service_id = %d ) ) )
+					OR ( %d = 0 AND b.service_id = %d ) )
+				AND b.id <> %d
+				AND b.status IN ('pending','confirmed','rescheduled')
+				AND DATE_SUB(b.start_datetime, INTERVAL s.buffer_before MINUTE) < %s
+				AND DATE_ADD(b.end_datetime, INTERVAL s.buffer_after MINUTE) > %s";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Double-booking overlap check must read live data inside the slot lock.
 		$count = (int) $wpdb->get_var(
 			$wpdb->prepare(
-				"SELECT COUNT(*) FROM %i
-				WHERE %i = %d
-				AND id <> %d
-				AND status IN ('pending','confirmed','rescheduled')
-				AND start_datetime < %s
-				AND end_datetime > %s",
-				self::table(),
-				$scope_column,
-				$scope_value,
-				$exclude_id,
-				$end_utc,
-				$start_utc
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The fixed query above contains only placeholders and the table names are identifier-bound.
+				$query,
+				[ self::table(), Tables::services_table(), $staff_id, $staff_id, $service_id, $staff_id, $service_id, $exclude_id, $end_utc, $start_utc ]
 			)
 		);
 		return $count > 0;
@@ -366,22 +394,21 @@ class Booking_Repository {
 	 */
 	public static function in_range( int $service_id, int $staff_id, string $start_utc, string $end_utc ): array {
 		global $wpdb;
-		// staff_id = 0 disables the staff filter (value-bound, no SQL concatenation).
 		$staff_id = max( 0, $staff_id );
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Availability (busy-slot) lookup used to offer and validate slots; must read live data so no slot is offered or accepted from a stale cache.
-		$rows     = $wpdb->get_results(
+		$query = "SELECT b.id, b.start_datetime, b.end_datetime, b.staff_id, b.service_id,
+					s.buffer_before, s.buffer_after
+				FROM %i AS b INNER JOIN %i AS s ON s.id = b.service_id
+				WHERE ( ( %d > 0 AND ( b.staff_id = %d OR ( b.staff_id = 0 AND b.service_id = %d ) ) )
+					OR ( %d = 0 AND b.service_id = %d ) )
+				AND b.status IN ('pending','confirmed','rescheduled')
+				AND DATE_SUB(b.start_datetime, INTERVAL s.buffer_before MINUTE) < %s
+				AND DATE_ADD(b.end_datetime, INTERVAL s.buffer_after MINUTE) > %s";
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Live availability lookup prevents offers or accepts based on stale data.
+		$rows = $wpdb->get_results(
 			$wpdb->prepare(
-				"SELECT id, start_datetime, end_datetime, staff_id FROM %i
-				WHERE service_id = %d
-				AND status IN ('pending','confirmed','rescheduled')
-				AND start_datetime < %s AND end_datetime > %s
-				AND ( %d = 0 OR staff_id = %d )",
-				self::table(),
-				$service_id,
-				$end_utc,
-				$start_utc,
-				$staff_id,
-				$staff_id
+				// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared -- The fixed query above contains only placeholders and the table names are identifier-bound.
+				$query,
+				[ self::table(), Tables::services_table(), $staff_id, $staff_id, $service_id, $staff_id, $service_id, $end_utc, $start_utc ]
 			),
 			ARRAY_A
 		);
@@ -392,7 +419,7 @@ class Booking_Repository {
 	 * Count active bookings for a staff member on a given UTC date range (used for
 	 * the daily booking limit). Counts pending, confirmed and rescheduled bookings.
 	 */
-	public static function count_for_staff_day( int $staff_id, string $start_utc, string $end_utc ): int {
+	public static function count_for_staff_day( int $staff_id, string $start_utc, string $end_utc, int $exclude_id = 0 ): int {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Per-staff daily booking limit check made while booking; must read live data.
 		return (int) $wpdb->get_var(
@@ -401,11 +428,14 @@ class Booking_Repository {
 				WHERE staff_id = %d
 				AND status IN ('pending','confirmed','rescheduled')
 				AND start_datetime >= %s
-				AND start_datetime < %s",
+				AND start_datetime < %s
+				AND ( %d = 0 OR id <> %d )",
 				self::table(),
 				$staff_id,
 				$start_utc,
-				$end_utc
+				$end_utc,
+				$exclude_id,
+				$exclude_id
 			)
 		);
 	}

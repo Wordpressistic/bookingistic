@@ -1,89 +1,2250 @@
-# Copyright (C) 2026 WordPressistic
-# This file is distributed under the GPL-2.0-or-later license.
+# Copyright (C) 2026 Shuvo Chandra Sarker
+# This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Bookingistic 2.3.0\n"
-"Report-Msgid-Bugs-To: https://github.com/Shubochandrosarker/bookingistic/issues\n"
-"POT-Creation-Date: 2026-10-10T00:00:00+00:00\n"
-"MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Bookingistic build\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-10T12:25:19+00:00\n"
+"Project-Id-Version: Bookingistic 2.7.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/bookingistic\n"
 "X-Domain: bookingistic\n"
+"X-Generator: WP-CLI 3.0.1\n"
 
-# Note: translate.wordpress.org regenerates the canonical POT from the
-# plugin source automatically after each wp.org release. This file exists
-# so local GlotPress imports and theme developers have a stable reference.
-
-#: includes/Payments/Abstract_Gateway.php includes/Frontend/Payment_Shortcode.php
-msgid "Payment gateway for paid bookings."
+#. Plugin Name of the plugin
+#: bookingistic.php:5
+#: includes/Admin/Admin_Menu.php:27
+#: includes/Admin/Admin_Menu.php:28
+#: includes/Integrations/Elementor/Elementor_Module.php:40
+msgid "Bookingistic"
 msgstr ""
 
-#: includes/Frontend/Payment_Shortcode.php
-msgid "Payment details are available to the booking customer only."
+#. Plugin URI of the plugin
+#: bookingistic.php:7
+msgid "https://bookingistic.com"
 msgstr ""
 
-#: includes/Frontend/Payment_Shortcode.php
-msgid "Paid — thank you!"
+#. Description of the plugin
+#: bookingistic.php:9
+msgid "Advanced Booking, Calendar & Email Automation for WordPress. Turn your site into a premium booking system with services, staff, availability, calendar views, and automated emails."
 msgstr ""
 
-#: includes/Frontend/Payment_Shortcode.php
-msgid "Payment of %s is due. Please contact us to complete payment."
+#. Author of the plugin
+#: bookingistic.php:17
+msgid "Shuvo Chandra Sarker"
 msgstr ""
 
-#: includes/Frontend/Payment_Shortcode.php
-msgid "Pay now — %s"
+#: includes/Admin/Admin_Assets.php:109
+#: includes/Frontend/Assets.php:56
+msgid "Loading…"
 msgstr ""
 
-#: includes/Booking/Payment_Handler.php
-msgid "Invalid or expired payment link."
+#: includes/Admin/Admin_Assets.php:110
+msgid "No bookings in this range."
 msgstr ""
 
-#: includes/Booking/Payment_Handler.php
+#: includes/Admin/Admin_Assets.php:111
+msgid "Could not load bookings."
+msgstr ""
+
+#: includes/Admin/Admin_Assets.php:113
+#: templates/admin/settings.php:12
+msgid "Mon"
+msgstr ""
+
+#: includes/Admin/Admin_Assets.php:114
+#: templates/admin/settings.php:13
+msgid "Tue"
+msgstr ""
+
+#: includes/Admin/Admin_Assets.php:115
+#: templates/admin/settings.php:14
+msgid "Wed"
+msgstr ""
+
+#: includes/Admin/Admin_Assets.php:116
+#: templates/admin/settings.php:15
+msgid "Thu"
+msgstr ""
+
+#: includes/Admin/Admin_Assets.php:117
+#: templates/admin/settings.php:16
+msgid "Fri"
+msgstr ""
+
+#: includes/Admin/Admin_Assets.php:118
+#: templates/admin/settings.php:17
+msgid "Sat"
+msgstr ""
+
+#: includes/Admin/Admin_Assets.php:119
+#: templates/admin/settings.php:18
+msgid "Sun"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:35
+#: templates/admin/dashboard.php:20
+msgid "Dashboard"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:36
+#: templates/admin/calendar.php:16
+msgid "Calendar"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:37
+#: templates/admin/bookings-list.php:28
+#: templates/admin/reports.php:53
+msgid "Bookings"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:38
+#: templates/admin/services-list.php:15
+msgid "Services"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:39
+#: templates/admin/booking-detail.php:49
+#: templates/admin/booking-detail.php:87
+#: templates/admin/booking-new.php:45
+#: templates/admin/bookings-list.php:75
+#: templates/admin/calendar.php:42
+#: templates/admin/staff-list.php:15
+msgid "Staff"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:40
+#: includes/Admin/Customers_Page.php:33
+msgid "Customers"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:41
+#: templates/admin/email-automations-list.php:15
+msgid "Email Automations"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:42
+#: templates/admin/email-logs.php:25
+msgid "Email Logs"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:43
+#: includes/Admin/Integrations_Page.php:26
+#: templates/admin/payments.php:43
+msgid "Payments"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:44
+#: templates/admin/reports.php:20
+msgid "Reports"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:45
+#: templates/admin/integrations.php:18
+msgid "Integrations"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:46
+#: includes/Admin/Template_Library_Page.php:45
+msgid "Page Templates"
+msgstr ""
+
+#: includes/Admin/Admin_Menu.php:47
+#: templates/admin/settings.php:24
+msgid "Settings"
+msgstr ""
+
+#: includes/Admin/Appearance_Page.php:29
+#: includes/Admin/Appearance_Page.php:30
+msgid "Appearance"
+msgstr ""
+
+#: includes/Admin/Appearance_Page.php:139
+msgid "Sample Service"
+msgstr ""
+
+#: includes/Admin/Appearance_Page.php:142
+#: includes/Frontend/Assets.php:73
+#: templates/frontend/form-classic.php:97
+#: templates/frontend/form-minimal.php:63
+#: templates/frontend/form-modern.php:87
+#: templates/frontend/form-split.php:70
+msgid "Continue"
+msgstr ""
+
+#: includes/Admin/Bookings_Page.php:167
+#: includes/Booking/Booking_Manager.php:140
+#: includes/Booking/Payment_Handler.php:47
+#: includes/REST/Bookings_Controller.php:178
+#: includes/REST/Payments_Controller.php:127
 msgid "Booking not found."
 msgstr ""
 
-#: includes/Booking/Payment_Handler.php
+#: includes/Admin/Bookings_Page.php:201
+#: includes/Database/Customer_Repository.php:55
+msgid "Valid email required."
+msgstr ""
+
+#: includes/Admin/Bookings_Page.php:204
+msgid "Service and start time are required."
+msgstr ""
+
+#: includes/Admin/Customers_Page.php:36
+msgid "No customers yet."
+msgstr ""
+
+#: includes/Admin/Customers_Page.php:42
+#: templates/admin/email-automation-edit.php:51
+#: templates/admin/email-automations-list.php:35
+#: templates/admin/service-edit.php:22
+#: templates/admin/services-list.php:36
+#: templates/admin/staff-edit.php:76
+#: templates/admin/staff-list.php:42
+msgid "Name"
+msgstr ""
+
+#: includes/Admin/Customers_Page.php:43
+#: templates/admin/booking-new.php:82
+#: templates/admin/customer-detail.php:66
+#: templates/admin/staff-edit.php:78
+#: templates/admin/staff-list.php:43
+#: templates/frontend/form-classic.php:117
+#: templates/frontend/form-minimal.php:81
+#: templates/frontend/form-modern.php:106
+#: templates/frontend/form-split.php:90
+msgid "Email"
+msgstr ""
+
+#: includes/Admin/Customers_Page.php:44
+#: templates/admin/booking-new.php:86
+#: templates/admin/customer-detail.php:68
+#: templates/admin/staff-edit.php:80
+#: templates/admin/staff-list.php:44
+#: templates/frontend/form-classic.php:122
+#: templates/frontend/form-minimal.php:86
+#: templates/frontend/form-modern.php:110
+#: templates/frontend/form-split.php:96
+msgid "Phone"
+msgstr ""
+
+#: includes/Admin/Customers_Page.php:45
+#: templates/admin/booking-detail.php:53
+#: templates/admin/customer-detail.php:82
+msgid "Source"
+msgstr ""
+
+#: includes/Admin/Customers_Page.php:46
+#: templates/admin/booking-detail.php:57
+#: templates/admin/customer-detail.php:86
+msgid "Created"
+msgstr ""
+
+#: includes/Admin/Customers_Page.php:57
+#: templates/admin/bookings-list.php:140
+#: templates/admin/customer-detail.php:53
+msgid "Open"
+msgstr ""
+
+#: includes/Admin/Customers_Page.php:66
+msgid "Customer not found."
+msgstr ""
+
+#: includes/Admin/Integrations_Page.php:27
+#: includes/Admin/Integrations_Page.php:28
+msgid "Scheduling"
+msgstr ""
+
+#: includes/Admin/Integrations_Page.php:29
+msgid "Messaging"
+msgstr ""
+
+#: includes/Admin/Integrations_Page.php:30
+msgid "CRM"
+msgstr ""
+
+#: includes/Admin/Reports_Page.php:73
+#: templates/admin/booking-detail.php:128
+#: templates/admin/bookings-list.php:39
+#: templates/admin/bookings-list.php:146
+#: templates/admin/dashboard.php:27
+msgid "Pending"
+msgstr ""
+
+#: includes/Admin/Reports_Page.php:74
+#: templates/admin/booking-detail.php:129
+#: templates/admin/bookings-list.php:40
+#: templates/admin/bookings-list.php:147
+#: templates/admin/customer-detail.php:22
+msgid "Confirmed"
+msgstr ""
+
+#: includes/Admin/Reports_Page.php:75
+#: templates/admin/booking-detail.php:130
+#: templates/admin/bookings-list.php:41
+#: templates/admin/bookings-list.php:148
+#: templates/admin/customer-detail.php:23
+#: templates/admin/dashboard.php:28
+msgid "Completed"
+msgstr ""
+
+#: includes/Admin/Reports_Page.php:76
+#: templates/admin/booking-detail.php:131
+#: templates/admin/bookings-list.php:42
+#: templates/admin/bookings-list.php:149
+#: templates/admin/customer-detail.php:24
+#: templates/admin/dashboard.php:29
+msgid "Cancelled"
+msgstr ""
+
+#: includes/Admin/Reports_Page.php:77
+#: templates/admin/booking-detail.php:132
+#: templates/admin/bookings-list.php:43
+#: templates/admin/bookings-list.php:150
+msgid "No show"
+msgstr ""
+
+#: includes/Admin/Reports_Page.php:78
+msgid "Rescheduled"
+msgstr ""
+
+#. translators: %s: percentage of all bookings
+#: includes/Admin/Reports_Page.php:96
+#, php-format
+msgid "%s%% of all bookings"
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:46
+msgid "Browse 15 editable Elementor Free landing pages. Create a draft preview, then customize it before publishing."
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:48
+msgid "15 Free Templates"
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:53
+msgid "Your Elementor landing page draft is ready."
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:53
+msgid "Preview the landing page"
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:53
+msgid "Edit with Elementor"
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:56
+msgid "Install and activate Elementor Free to create and preview these landing pages. Bookingistic does not require Elementor Pro."
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:59
+msgid "Enable the Bookingistic Elementor integration to create landing page drafts with the booking form."
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:59
+msgid "Open Integrations"
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:96
+msgid "Choose a time"
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:96
+msgid "Booking form"
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:96
+msgid "Date · Available time"
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:102
+msgid "Optional service mapping"
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:102
+msgid "Leave form unconfigured for now"
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:106
+msgid "Create preview draft"
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:108
+msgid "Get Elementor Free"
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:121
+msgid "Activate Elementor Free and enable the Bookingistic Elementor integration before importing a page template."
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:136
+msgid "That page template is not available."
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:142
+msgid "The selected template could not be read."
+msgstr ""
+
+#: includes/Admin/Template_Library_Page.php:147
+msgid "Choose an active service from this site."
+msgstr ""
+
+#: includes/Booking/Availability_Engine.php:26
+#: includes/Database/Service_Repository.php:105
+#: includes/REST/Services_Controller.php:80
+#: includes/REST/Services_Controller.php:84
+msgid "Service not found."
+msgstr ""
+
+#: includes/Booking/Availability_Engine.php:29
+msgid "Invalid date."
+msgstr ""
+
+#: includes/Booking/Booking_Manager.php:46
+#: includes/Booking/Reschedule_Manager.php:120
+msgid "We could not safely reserve this time. Please try again."
+msgstr ""
+
+#: includes/Booking/Booking_Manager.php:80
+msgid "We could not confirm this booking. Please try again."
+msgstr ""
+
+#: includes/Booking/Booking_Manager.php:102
+#: includes/Booking/Booking_Validator.php:26
+msgid "Service not available."
+msgstr ""
+
+#: includes/Booking/Booking_Validator.php:31
+msgid "Invalid start datetime."
+msgstr ""
+
+#: includes/Booking/Booking_Validator.php:37
+msgid "That time is outside the service working schedule."
+msgstr ""
+
+#: includes/Booking/Booking_Validator.php:48
+msgid "Slot is below the minimum-notice window."
+msgstr ""
+
+#: includes/Booking/Booking_Validator.php:51
+msgid "Slot is beyond the maximum-advance window."
+msgstr ""
+
+#: includes/Booking/Booking_Validator.php:56
+msgid "That slot is no longer available. Please pick another time."
+msgstr ""
+
+#: includes/Booking/Cancellation_Manager.php:38
+msgid "Invalid or expired cancellation link."
+msgstr ""
+
+#: includes/Booking/Cancellation_Manager.php:41
+msgid "This cancellation link has expired."
+msgstr ""
+
+#. translators: %d hours window.
+#: includes/Booking/Cancellation_Manager.php:54
+#, php-format
+msgid "Cancellation is only allowed up to %d hours before the booking. Please contact us instead."
+msgstr ""
+
+#: includes/Booking/Cancellation_Manager.php:64
+msgid "This booking is already finalised."
+msgstr ""
+
+#: includes/Booking/Payment_Handler.php:42
+#: includes/REST/Payments_Controller.php:120
+msgid "Invalid or expired payment link."
+msgstr ""
+
+#: includes/Booking/Payment_Handler.php:52
 msgid "This booking is already paid. No further payment is needed."
 msgstr ""
 
-#: includes/Booking/Payment_Handler.php
+#: includes/Booking/Payment_Handler.php:61
 msgid "Online payment is not available for this booking yet. Please contact us to complete payment."
 msgstr ""
 
-#: includes/Frontend/Assets.php
+#: includes/Booking/Reschedule_Manager.php:39
+msgid "Invalid or expired reschedule link."
+msgstr ""
+
+#: includes/Booking/Reschedule_Manager.php:42
+msgid "This reschedule link has expired."
+msgstr ""
+
+#. translators: %d hours window.
+#: includes/Booking/Reschedule_Manager.php:54
+#, php-format
+msgid "Reschedule is only allowed up to %d hours before the booking. Please contact us instead."
+msgstr ""
+
+#: includes/Booking/Reschedule_Manager.php:66
+msgid "Service unavailable."
+msgstr ""
+
+#: includes/Booking/Reschedule_Manager.php:73
+#: templates/frontend/form-modern.php:30
+msgid "Reschedule your booking"
+msgstr ""
+
+#: includes/Booking/Reschedule_Manager.php:89
+msgid "Pick a new time. Your current booking will be replaced once confirmed."
+msgstr ""
+
+#: includes/Booking/Reschedule_Manager.php:114
+msgid "Invalid reschedule token."
+msgstr ""
+
+#: includes/Booking/Reschedule_Manager.php:148
+msgid "Could not save the new booking time. Please try again."
+msgstr ""
+
+#: includes/Booking/Reschedule_Manager.php:152
+msgid "We could not confirm the new booking time. Please try again."
+msgstr ""
+
+#: includes/Core/Backward_Compatibility.php:40
+msgid "Legacy Bookings (v1)"
+msgstr ""
+
+#: includes/Core/Backward_Compatibility.php:41
+msgid "Legacy Booking"
+msgstr ""
+
+#: includes/Core/Backward_Compatibility.php:78
+#: includes/REST/Bookings_Controller.php:98
+msgid "Too many requests. Try again in an hour."
+msgstr ""
+
+#: includes/Core/Backward_Compatibility.php:83
+#: includes/REST/Bookings_Controller.php:101
+msgid "A valid email is required."
+msgstr ""
+
+#: includes/Core/Backward_Compatibility.php:94
+msgid "Got it. We will reply within 1 business day with available slots."
+msgstr ""
+
+#: includes/Core/Backward_Compatibility.php:138
+msgid "Default service missing."
+msgstr ""
+
+#: includes/Core/Capabilities.php:75
+msgid "You do not have permission to perform this Bookingistic action."
+msgstr ""
+
+#: includes/Core/Cron.php:33
+msgid "Every 15 minutes"
+msgstr ""
+
+#: includes/Database/Booking_Repository.php:168
+msgid "Could not save booking."
+msgstr ""
+
+#: includes/Database/Booking_Repository.php:208
+msgid "Could not update booking."
+msgstr ""
+
+#: includes/Database/Customer_Repository.php:105
+msgid "Could not save customer."
+msgstr ""
+
+#: includes/Database/Email_Automation_Repository.php:73
+msgid "Untitled automation"
+msgstr ""
+
+#: includes/Database/Email_Automation_Repository.php:90
+msgid "Could not create automation."
+msgstr ""
+
+#: includes/Database/Service_Repository.php:96
+msgid "Could not create service."
+msgstr ""
+
+#: includes/Database/Staff_Repository.php:108
+#: includes/Database/Staff_Repository.php:132
+msgid "Valid staff email required."
+msgstr ""
+
+#: includes/Database/Staff_Repository.php:114
+msgid "Could not create staff."
+msgstr ""
+
+#: includes/Database/Staff_Repository.php:125
+#: includes/REST/Staff_Controller.php:79
+#: includes/REST/Staff_Controller.php:83
+msgid "Staff not found."
+msgstr ""
+
+#: includes/Email/Email_Template_Renderer.php:41
+msgid "Strategy Call"
+msgstr ""
+
+#: includes/Email/Email_Template_Renderer.php:42
+#: includes/Email/Email_Template_Renderer.php:91
+#: templates/admin/email-automation-edit.php:77
+msgid "minutes"
+msgstr ""
+
+#: includes/Email/Email_Template_Renderer.php:43
+#: includes/Email/Email_Template_Renderer.php:172
+#: templates/admin/services-list.php:52
+#: templates/frontend/form-classic.php:47
+#: templates/frontend/form-minimal.php:32
+#: templates/frontend/form-modern.php:54
+#: templates/frontend/form-split.php:37
+msgid "Free"
+msgstr ""
+
+#: includes/Frontend/Assets.php:55
+#: templates/frontend/form-classic.php:91
+#: templates/frontend/form-minimal.php:57
+#: templates/frontend/form-modern.php:81
+#: templates/frontend/form-split.php:64
+msgid "Pick a date to see available times"
+msgstr ""
+
+#: includes/Frontend/Assets.php:57
+msgid "No times available on this date."
+msgstr ""
+
+#: includes/Frontend/Assets.php:58
+msgid "Submitting…"
+msgstr ""
+
+#: includes/Frontend/Assets.php:59
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: includes/Frontend/Assets.php:60
+msgid "Times shown in"
+msgstr ""
+
+#: includes/Frontend/Assets.php:61
+#: templates/admin/calendar.php:20
+msgid "Today"
+msgstr ""
+
+#: includes/Frontend/Assets.php:62
+msgid "Tomorrow"
+msgstr ""
+
+#: includes/Frontend/Assets.php:63
+msgid "Previous month"
+msgstr ""
+
+#: includes/Frontend/Assets.php:64
+msgid "Next month"
+msgstr ""
+
+#: includes/Frontend/Assets.php:65
+#: templates/frontend/form-classic.php:152
+#: templates/frontend/form-minimal.php:108
+#: templates/frontend/form-modern.php:135
+#: templates/frontend/form-split.php:122
+msgid "Booking confirmed"
+msgstr ""
+
+#: includes/Frontend/Assets.php:66
+msgid "Booking received"
+msgstr ""
+
+#: includes/Frontend/Assets.php:67
+msgid "Reschedule confirmed"
+msgstr ""
+
+#: includes/Frontend/Assets.php:68
+#: templates/frontend/form-classic.php:142
+#: templates/frontend/form-minimal.php:98
+#: templates/frontend/form-modern.php:125
+#: templates/frontend/form-split.php:112
+msgid "Confirm booking"
+msgstr ""
+
+#: includes/Frontend/Assets.php:69
+#: templates/frontend/form-classic.php:141
+#: templates/frontend/form-minimal.php:98
+#: templates/frontend/form-modern.php:125
+#: templates/frontend/form-split.php:112
+msgid "Confirm reschedule"
+msgstr ""
+
+#: includes/Frontend/Assets.php:70
+#: templates/frontend/form-classic.php:153
+#: templates/frontend/form-minimal.php:109
+#: templates/frontend/form-modern.php:136
+#: templates/frontend/form-split.php:123
+msgid "Check your inbox for the details."
+msgstr ""
+
+#: includes/Frontend/Assets.php:71
 msgid "Pay now"
 msgstr ""
 
-#: includes/Frontend/Assets.php
+#: includes/Frontend/Assets.php:72
 msgid "Payment is due — we will send you payment instructions."
 msgstr ""
 
-#: templates/admin/service-edit.php
-msgid "Deposit (%)"
+#. translators: %s: selected day and time, e.g. "Tue at 1:30 PM".
+#: includes/Frontend/Assets.php:75
+#, php-format
+msgid "Continue with %s"
 msgstr ""
 
-#: templates/admin/service-edit.php
-msgid "Require only a percentage of the price upfront (0 = full amount). Supported by connected payment gateways."
+#. translators: 1: short weekday name, 2: time of day.
+#: includes/Frontend/Assets.php:77
+#, php-format
+msgid "%1$s at %2$s"
 msgstr ""
 
-#: templates/admin/payments.php
-msgid "Guest"
+#. translators: 1: current step number, 2: total number of steps.
+#: includes/Frontend/Assets.php:79
+#: templates/frontend/partials/progress.php:15
+#, php-format
+msgid "Step %1$d of %2$d"
 msgstr ""
 
-#: templates/admin/payments.php
+#. translators: %d: number of available time slots (always 1).
+#: includes/Frontend/Assets.php:81
+#, php-format
+msgid "%d time available"
+msgstr ""
+
+#. translators: %d: number of available time slots.
+#: includes/Frontend/Assets.php:83
+#, php-format
+msgid "%d times available"
+msgstr ""
+
+#: includes/Frontend/Assets.php:84
+msgid "Follow-up, handled"
+msgstr ""
+
+#: includes/Frontend/Assets.php:85
+msgid "Confirmation is on its way"
+msgstr ""
+
+#: includes/Frontend/Payment_Shortcode.php:59
+msgid "Payment details are available to the booking customer only."
+msgstr ""
+
+#: includes/Frontend/Payment_Shortcode.php:71
+msgid "Paid — thank you!"
+msgstr ""
+
+#. translators: %s: formatted amount.
+#: includes/Frontend/Payment_Shortcode.php:84
+#, php-format
+msgid "Payment of %s is due. Please contact us to complete payment."
+msgstr ""
+
+#. translators: %s: formatted amount.
+#: includes/Frontend/Payment_Shortcode.php:94
+#, php-format
+msgid "Pay now — %s"
+msgstr ""
+
+#: includes/Frontend/Shortcode.php:62
+msgid "No booking service is currently available."
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:27
+msgid "Classic"
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:28
+msgid "Two-panel layout with service details on the left. The original Bookingistic look."
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:31
+msgid "Modern Card"
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:32
+msgid "The premium flagship: elevated card with step progress, day tiles, time pills and a live “Continue with…” button. Great for coaches and consultants."
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:35
+msgid "Split Hero"
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:36
+msgid "Full-width hero header with inline calendar. Ideal for salons, clinics and agencies."
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:39
+msgid "Minimal Inline"
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:40
+msgid "Borderless, compact, inline steps. Blends into any theme with zero chrome."
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:50
+msgid "Month grid"
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:51
+msgid "Next 14 days (pills)"
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:52
+msgid "Upcoming dates (list)"
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:62
+msgid "Consulting / Coaching"
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:74
+msgid "Salon / Spa / Barber"
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:86
+msgid "Clinic / Medical / Dental"
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:98
+msgid "Fitness / Yoga / Trainer"
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:110
+msgid "Tutoring / Lessons"
+msgstr ""
+
+#: includes/Frontend/Template_Loader.php:122
+msgid "Home / Professional Services"
+msgstr ""
+
+#: includes/Integrations/CRMistic/CRMistic_Integration.php:23
+msgid "CRMistic"
+msgstr ""
+
+#: includes/Integrations/CRMistic/CRMistic_Integration.php:26
+msgid "Sync customers and booking events into CRMistic for unified contact + pipeline management."
+msgstr ""
+
+#: includes/Integrations/CRMistic/CRMistic_Integration.php:32
+msgid "CRMistic webhook URL"
+msgstr ""
+
+#: includes/Integrations/CRMistic/CRMistic_Integration.php:37
+#: includes/Integrations/Messageistic/Messageistic_Integration.php:37
+msgid "Webhook signing secret"
+msgstr ""
+
+#: includes/Integrations/CRMistic/CRMistic_Integration.php:40
+msgid "Push on booking submitted"
+msgstr ""
+
+#: includes/Integrations/CRMistic/CRMistic_Integration.php:41
+msgid "Push on booking confirmed"
+msgstr ""
+
+#: includes/Integrations/CRMistic/CRMistic_Integration.php:42
+msgid "Push on booking cancelled"
+msgstr ""
+
+#: includes/Integrations/CRMistic/CRMistic_Integration.php:44
+msgid "Default source tag"
+msgstr ""
+
+#: includes/Integrations/CRMistic/CRMistic_Integration.php:46
+msgid "Sent as customer.source when missing."
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:31
+msgid "Bookingistic Form"
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:49
+msgid "Booking Form"
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:53
+msgid "First active service (auto)"
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:61
+#: templates/admin/booking-detail.php:43
+#: templates/admin/booking-new.php:33
+#: templates/admin/bookings-list.php:66
+#: templates/admin/bookings-list.php:111
+#: templates/admin/calendar.php:33
+#: templates/admin/customer-detail.php:38
+#: templates/admin/dashboard.php:42
+#: templates/admin/reports.php:52
+msgid "Service"
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:72
+msgid "Require an explicit service mapping"
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:74
+msgid "Yes"
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:75
+msgid "No"
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:78
+msgid "Use this for imported templates so they never silently book the first active service."
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:82
+msgid "Choose a service after importing"
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:89
+msgid "Imported template service mapping"
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:94
+msgid "This mapping is site-local. Choose the intended service after importing the template."
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:98
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:113
+msgid "— Site default —"
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:106
+msgid "Template"
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:121
+#: templates/admin/appearance.php:81
+msgid "Calendar view"
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:146
+msgid "Choose an active Bookingistic service for this imported template before publishing."
+msgstr ""
+
+#: includes/Integrations/Elementor/class-bookingistic-widget.php:147
+msgid "No active booking service found. Create one under Bookingistic → Services."
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/GCal_Sync.php:94
+msgid "Invalid or expired connection state. Please try again."
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/GCal_Sync.php:109
+#: templates/admin/staff-edit.php:107
+msgid "Google Calendar connected."
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/GCal_Sync.php:185
+msgid "Google token refresh failed."
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/GCal_Sync.php:197
+msgid "Google Calendar not connected."
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/GCal_Sync.php:203
+msgid "Google Calendar connection is missing a refresh token. Reconnect."
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/GCal_Sync.php:308
+#: includes/Integrations/Google_Calendar/Google_Calendar_Integration.php:120
+#: includes/Integrations/ICS/ICS_Generator.php:35
+#: includes/Integrations/Outlook/Outlook_Integration.php:48
+#: templates/admin/email-logs.php:69
+#: templates/admin/payments.php:127
+msgid "Booking"
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/GCal_Sync.php:467
+msgid "Google authorization failed. Check the Client ID / Secret and redirect URI."
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/Google_Calendar_Integration.php:24
+#: templates/admin/staff-edit.php:96
+msgid "Google Calendar"
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/Google_Calendar_Integration.php:27
+msgid "Free: .ics attachments + one-click \"Add to Google Calendar\" links. Sync mode: paste an OAuth Client ID + Secret and each staff member connects their own calendar — bookings push to Google, external events block booking slots."
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/Google_Calendar_Integration.php:33
+msgid "OAuth Client ID"
+msgstr ""
+
+#. translators: %s: redirect URI
+#: includes/Integrations/Google_Calendar/Google_Calendar_Integration.php:37
+#, php-format
+msgid "From Google Cloud Console → Credentials → OAuth client (Web application). Authorized redirect URI: %s"
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/Google_Calendar_Integration.php:42
+msgid "OAuth Client Secret"
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/Google_Calendar_Integration.php:47
+msgid "Attach .ics file to customer emails"
+msgstr ""
+
+#: includes/Integrations/Google_Calendar/Google_Calendar_Integration.php:48
+msgid "Works on every plan — no Google account needed."
+msgstr ""
+
+#. translators: 1: customer name, 2: customer email, 3: notes
+#: includes/Integrations/ICS/ICS_Generator.php:39
+#, php-format
+msgid ""
+"%1$s\n"
+"Email: %2$s\n"
+"\n"
+"%3$s"
+msgstr ""
+
+#: includes/Integrations/Messageistic/Messageistic_Integration.php:23
+msgid "Messageistic SMS"
+msgstr ""
+
+#: includes/Integrations/Messageistic/Messageistic_Integration.php:26
+msgid "Send signed booking events to your Messageistic webhook for SMS delivery. Supports confirmation, reminder, cancellation and reschedule events."
+msgstr ""
+
+#: includes/Integrations/Messageistic/Messageistic_Integration.php:32
+msgid "Messageistic webhook URL"
+msgstr ""
+
+#: includes/Integrations/Messageistic/Messageistic_Integration.php:39
+msgid "Used to sign payloads as HMAC-SHA256 in X-Bookingistic-Signature."
+msgstr ""
+
+#: includes/Integrations/Messageistic/Messageistic_Integration.php:41
+msgid "Send on booking confirmed"
+msgstr ""
+
+#: includes/Integrations/Messageistic/Messageistic_Integration.php:42
+msgid "Send on booking reminder"
+msgstr ""
+
+#: includes/Integrations/Messageistic/Messageistic_Integration.php:43
+msgid "Send on booking cancelled"
+msgstr ""
+
+#: includes/Integrations/Messageistic/Messageistic_Integration.php:44
+msgid "Send on booking rescheduled"
+msgstr ""
+
+#: includes/Integrations/Outlook/Outlook_Integration.php:22
+msgid "Outlook Calendar"
+msgstr ""
+
+#: includes/Integrations/Outlook/Outlook_Integration.php:25
+msgid "Surface an “Add to Outlook” deep link in customer emails. Outlook also imports the .ics attachment from the Google Calendar integration."
+msgstr ""
+
+#: includes/Integrations/WooCommerce/WooCommerce_Integration.php:33
+msgid "WooCommerce"
+msgstr ""
+
+#: includes/Integrations/WooCommerce/WooCommerce_Integration.php:36
+msgid "When a paid service is booked, create a WooCommerce order for it. WooCommerce status changes flip the booking payment status automatically."
+msgstr ""
+
+#: includes/Integrations/WooCommerce/WooCommerce_Integration.php:42
+msgid "Auto-complete the WooCommerce order on payment"
+msgstr ""
+
+#: includes/Integrations/WooCommerce/WooCommerce_Integration.php:44
+msgid "Useful for fully virtual / consultation services that don't need shipping."
+msgstr ""
+
+#: includes/Integrations/WooCommerce/WooCommerce_Integration.php:141
+msgid "Bookingistic: virtual service auto-completed."
+msgstr ""
+
+#: includes/Payments/Abstract_Gateway.php:31
+msgid "Payment gateway for paid bookings."
+msgstr ""
+
+#: includes/Payments/Gateways/WooCommerce_Gateway.php:32
+msgid "WooCommerce Orders"
+msgstr ""
+
+#: includes/Payments/Gateways/WooCommerce_Gateway.php:36
+msgid "Collect payment for paid bookings through a WooCommerce order per booking. Customers pay via any WooCommerce-enabled gateway; payment status flows back to the booking automatically."
+msgstr ""
+
+#: includes/REST/Bookings_Controller.php:143
+msgid "Booking confirmed. Check your inbox for the details."
+msgstr ""
+
+#: includes/REST/Bookings_Controller.php:144
+msgid "Booking received. We will confirm shortly."
+msgstr ""
+
+#: includes/REST/Bookings_Controller.php:206
+msgid "Missing token or start_utc."
+msgstr ""
+
+#: includes/REST/Bookings_Controller.php:209
+msgid "Too many requests."
+msgstr ""
+
+#: includes/REST/Calendar_Controller.php:49
+msgid "Invalid date range."
+msgstr ""
+
+#: includes/REST/Calendar_Controller.php:86
+msgid "Unknown"
+msgstr ""
+
+#: includes/REST/Email_Automations_Controller.php:85
+#: includes/REST/Email_Automations_Controller.php:116
+msgid "Automation not found."
+msgstr ""
+
+#: includes/REST/ICS_Controller.php:45
+msgid "Invalid calendar link."
+msgstr ""
+
+#: templates/admin/appearance.php:20
+msgid "Bookingistic — Appearance"
+msgstr ""
+
+#: templates/admin/appearance.php:23
+msgid "Appearance saved."
+msgstr ""
+
+#: templates/admin/appearance.php:32
+#, php-format
+msgid "Industry preset applied: %s"
+msgstr ""
+
+#: templates/admin/appearance.php:33
+msgid "Industry preset applied."
+msgstr ""
+
+#: templates/admin/appearance.php:41
+msgid "One-click industry preset"
+msgstr ""
+
+#: templates/admin/appearance.php:42
+msgid "Applies a template, calendar style, brand color and scheduling defaults tuned for your type of business. You can fine-tune everything below afterwards."
+msgstr ""
+
+#: templates/admin/appearance.php:55
+msgid "Apply preset"
+msgstr ""
+
+#: templates/admin/appearance.php:61
+msgid "Design"
+msgstr ""
+
+#: templates/admin/appearance.php:68
+msgid "Form template"
+msgstr ""
+
+#: templates/admin/appearance.php:77
+msgid "Tip: any template can be overridden per shortcode with [bookingistic template=\"modern\"]."
+msgstr ""
+
+#: templates/admin/appearance.php:88
+msgid "Month grid = classic date picker · Pills = horizontal next-14-days scroller · List = upcoming dates with Today/Tomorrow labels."
+msgstr ""
+
+#: templates/admin/appearance.php:92
+msgid "Brand accent color"
+msgstr ""
+
+#: templates/admin/appearance.php:95
+msgid "Used for buttons, selected dates and links inside the booking form."
+msgstr ""
+
+#: templates/admin/appearance.php:99
+msgid "Corner radius"
+msgstr ""
+
+#: templates/admin/appearance.php:106
+msgid "Save appearance"
+msgstr ""
+
+#: templates/admin/appearance.php:111
+msgid "Live preview"
+msgstr ""
+
+#. translators: %d booking id
+#: templates/admin/booking-detail.php:23
+#, php-format
+msgid "Booking #%d"
+msgstr ""
+
+#: templates/admin/booking-detail.php:26
+#: templates/admin/customer-detail.php:17
+#: templates/admin/email-automation-edit.php:34
+#: templates/admin/staff-edit.php:56
+msgid "← Back"
+msgstr ""
+
+#: templates/admin/booking-detail.php:31
+msgid "Booking rescheduled."
+msgstr ""
+
+#: templates/admin/booking-detail.php:41
+msgid "Summary"
+msgstr ""
+
+#: templates/admin/booking-detail.php:45
+#: templates/admin/bookings-list.php:113
+#: templates/admin/customer-detail.php:39
+#: templates/admin/dashboard.php:43
+#: templates/admin/email-logs.php:65
+#: templates/admin/payments.php:126
+msgid "When"
+msgstr ""
+
+#: templates/admin/booking-detail.php:46
+#: templates/admin/bookings-list.php:133
+msgid "Lead (no slot)"
+msgstr ""
+
+#: templates/admin/booking-detail.php:47
+#: templates/admin/customer-detail.php:80
+#: templates/admin/settings.php:51
+msgid "Timezone"
+msgstr ""
+
+#: templates/admin/booking-detail.php:50
+#: templates/admin/booking-detail.php:89
+#: templates/admin/booking-new.php:48
+msgid "Any / default host"
+msgstr ""
+
+#: templates/admin/booking-detail.php:51
+#: templates/admin/bookings-list.php:84
+#: templates/admin/bookings-list.php:115
+#: templates/admin/calendar.php:60
+#: templates/admin/customer-detail.php:41
+msgid "Payment"
+msgstr ""
+
+#: templates/admin/booking-detail.php:55
+msgid "Customer notes"
+msgstr ""
+
+#: templates/admin/booking-detail.php:63
+msgid "Internal notes"
+msgstr ""
+
+#: templates/admin/booking-detail.php:69
+msgid "Save notes"
+msgstr ""
+
+#: templates/admin/booking-detail.php:75
+#: templates/admin/booking-detail.php:97
+msgid "Reschedule"
+msgstr ""
+
+#: templates/admin/booking-detail.php:81
+msgid "New start (UTC, format Y-m-d H:i:s)"
+msgstr ""
+
+#: templates/admin/booking-detail.php:105
+#: templates/admin/booking-new.php:71
+#: templates/admin/bookings-list.php:112
+msgid "Customer"
+msgstr ""
+
+#: templates/admin/booking-detail.php:114
+msgid "Open customer profile"
+msgstr ""
+
+#: templates/admin/booking-detail.php:116
+msgid "No customer linked."
+msgstr ""
+
+#: templates/admin/booking-detail.php:121
+msgid "Quick actions"
+msgstr ""
+
+#: templates/admin/booking-detail.php:134
+msgid "Update status"
+msgstr ""
+
+#: templates/admin/booking-detail.php:139
+msgid "Cancel this booking?"
+msgstr ""
+
+#: templates/admin/booking-detail.php:143
+msgid "Cancel booking"
+msgstr ""
+
+#: templates/admin/booking-new.php:17
+#: templates/admin/calendar.php:69
+msgid "New booking"
+msgstr ""
+
+#: templates/admin/booking-new.php:30
+msgid "Service & slot"
+msgstr ""
+
+#: templates/admin/booking-new.php:36
+msgid "— Pick a service —"
+msgstr ""
+
+#: templates/admin/booking-new.php:57
+msgid "Date"
+msgstr ""
+
+#: templates/admin/booking-new.php:61
+msgid "Available slots"
+msgstr ""
+
+#: templates/admin/booking-new.php:64
+msgid "— Pick service + date first —"
+msgstr ""
+
+#: templates/admin/booking-new.php:66
+msgid "Times shown in your browser timezone; saved as UTC."
+msgstr ""
+
+#: templates/admin/booking-new.php:74
+msgid "First name"
+msgstr ""
+
+#: templates/admin/booking-new.php:78
+msgid "Last name"
+msgstr ""
+
+#: templates/admin/booking-new.php:90
+#: templates/admin/customer-detail.php:70
+msgid "Company"
+msgstr ""
+
+#: templates/admin/booking-new.php:94
+#: templates/admin/customer-detail.php:93
+msgid "Notes"
+msgstr ""
+
+#: templates/admin/booking-new.php:100
+msgid "Create booking"
+msgstr ""
+
+#: templates/admin/booking-new.php:101
+#: templates/admin/service-edit.php:104
+msgid "Cancel"
+msgstr ""
+
+#: templates/admin/bookings-list.php:30
+#: templates/admin/email-automations-list.php:17
+#: templates/admin/services-list.php:17
+#: templates/admin/staff-list.php:17
+msgid "Add new"
+msgstr ""
+
+#: templates/admin/bookings-list.php:32
+msgid "Every booking across all services — filter, reschedule, and manage statuses."
+msgstr ""
+
+#: templates/admin/bookings-list.php:38
+#: templates/admin/bookings-list.php:68
+#: templates/admin/bookings-list.php:77
+#: templates/admin/bookings-list.php:86
+#: templates/admin/calendar.php:35
+#: templates/admin/calendar.php:44
+#: templates/admin/calendar.php:53
+#: templates/admin/calendar.php:62
+#: templates/admin/email-logs.php:34
+#: templates/admin/email-logs.php:42
+#: templates/admin/payments.php:99
+#: templates/admin/payments.php:108
+msgid "All"
+msgstr ""
+
+#: templates/admin/bookings-list.php:92
+#: templates/admin/email-logs.php:48
+#: templates/admin/payments.php:114
+msgid "Filter"
+msgstr ""
+
+#: templates/admin/bookings-list.php:99
+#: templates/admin/customer-detail.php:33
+#: templates/admin/dashboard.php:36
+msgid "No bookings yet."
+msgstr ""
+
+#: templates/admin/bookings-list.php:110
+#: templates/admin/customer-detail.php:37
+#: templates/admin/dashboard.php:41
+msgid "ID"
+msgstr ""
+
+#: templates/admin/bookings-list.php:114
+#: templates/admin/calendar.php:51
+#: templates/admin/customer-detail.php:40
+#: templates/admin/dashboard.php:44
+#: templates/admin/email-automation-edit.php:104
+#: templates/admin/email-automations-list.php:40
+#: templates/admin/email-logs.php:32
+#: templates/admin/email-logs.php:70
+#: templates/admin/payments.php:97
+#: templates/admin/payments.php:132
+#: templates/admin/service-edit.php:88
+#: templates/admin/services-list.php:41
+#: templates/admin/staff-edit.php:89
+#: templates/admin/staff-list.php:46
+msgid "Status"
+msgstr ""
+
+#: templates/admin/bookings-list.php:116
+#: templates/admin/payments.php:133
 msgid "Actions"
 msgstr ""
 
-#: templates/admin/payments.php
-msgid "Mark paid"
+#: templates/admin/bookings-list.php:152
+msgid "Update"
 msgstr ""
 
-#: templates/admin/payments.php
-msgid "Refund"
+#: templates/admin/calendar.php:24
+msgid "Month"
 msgstr ""
 
-#: templates/admin/payments.php
+#: templates/admin/calendar.php:25
+msgid "Week"
+msgstr ""
+
+#: templates/admin/calendar.php:26
+#: templates/admin/staff-edit.php:159
+msgid "Day"
+msgstr ""
+
+#: templates/admin/calendar.php:27
+msgid "List"
+msgstr ""
+
+#: templates/admin/calendar.php:74
+msgid "Booking details"
+msgstr ""
+
+#: templates/admin/calendar.php:77
+msgid "Close"
+msgstr ""
+
+#: templates/admin/customer-detail.php:21
+#: templates/admin/dashboard.php:25
+msgid "Total bookings"
+msgstr ""
+
+#: templates/admin/customer-detail.php:25
+msgid "Revenue"
+msgstr ""
+
+#: templates/admin/customer-detail.php:31
+msgid "Booking history"
+msgstr ""
+
+#: templates/admin/customer-detail.php:64
+#: templates/admin/staff-edit.php:74
+msgid "Profile"
+msgstr ""
+
+#: templates/admin/customer-detail.php:72
+msgid "Website"
+msgstr ""
+
+#: templates/admin/customer-detail.php:84
+msgid "Tags"
+msgstr ""
+
+#: templates/admin/dashboard.php:20
+msgid "Premium"
+msgstr ""
+
+#: templates/admin/dashboard.php:21
+msgid "Build Your Business Automation with AI"
+msgstr ""
+
+#: templates/admin/dashboard.php:26
+msgid "Upcoming"
+msgstr ""
+
+#: templates/admin/dashboard.php:34
+msgid "Recent bookings"
+msgstr ""
+
+#: templates/admin/dashboard.php:62
+msgid "Recent email activity"
+msgstr ""
+
+#: templates/admin/dashboard.php:64
+#: templates/admin/email-logs.php:55
+msgid "No emails sent yet."
+msgstr ""
+
+#: templates/admin/dashboard.php:79
+msgid "Embed the booking form"
+msgstr ""
+
+#: templates/admin/dashboard.php:81
+msgid "Use the shortcode below in any page or post:"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:33
+msgid "New automation"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:33
+msgid "Edit automation"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:39
+msgid "Automation saved."
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:54
+msgid "Trigger event"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:63
+#: templates/admin/email-automations-list.php:37
+#: templates/admin/email-logs.php:66
+msgid "Recipient"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:70
+msgid "Custom email (only when recipient = custom)"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:73
+#: templates/admin/email-automations-list.php:38
+msgid "Delay"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:78
+msgid "hours"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:79
+msgid "days"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:81
+msgid "For reminders, this is how far before the booking start to send."
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:84
+#: templates/admin/email-logs.php:67
+msgid "Subject"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:85
+msgid "Your {service_name} on {booking_date}"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:87
+msgid "Body"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:90
+msgid "HTML allowed. Click any variable on the right to insert it."
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:93
+msgid "Service scope"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:96
+#: templates/admin/email-automations-list.php:50
+msgid "All services"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:101
+msgid "Service-specific rules override the all-services rule for the same trigger."
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:107
+#: templates/admin/service-edit.php:91
+#: templates/admin/staff-edit.php:91
+msgid "Active"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:108
+#: templates/admin/service-edit.php:92
+#: templates/admin/staff-edit.php:92
+msgid "Inactive"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:114
+#: templates/admin/integrations.php:35
+#: templates/admin/integrations.php:133
+#: templates/admin/service-edit.php:103
+msgid "Save"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:120
+msgid "Send test email"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:127
+msgid "Delete this automation? Default seeded ones will be re-created on next plugin activation."
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:131
+msgid "Delete automation"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:138
+msgid "Template variables"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:139
+msgid "Click any variable to insert it at the cursor."
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:150
+msgid "About this trigger"
+msgstr ""
+
+#: templates/admin/email-automation-edit.php:152
+msgid "Triggers fire on the bookingistic_booking_* action hooks. Reminder rules run on the bookingistic_send_reminders cron tick (hourly) and look at the delay window."
+msgstr ""
+
+#: templates/admin/email-automations-list.php:19
+msgid "Automated emails for every stage of the booking lifecycle."
+msgstr ""
+
+#: templates/admin/email-automations-list.php:24
+msgid "Automation deleted."
+msgstr ""
+
+#: templates/admin/email-automations-list.php:29
+msgid "Each rule fires when its trigger event runs (or, for reminders, when the cron tick finds a booking inside the delay window). Service-specific rules override the generic rule for that service."
+msgstr ""
+
+#: templates/admin/email-automations-list.php:36
+msgid "Trigger"
+msgstr ""
+
+#: templates/admin/email-automations-list.php:39
+msgid "Scope"
+msgstr ""
+
+#: templates/admin/email-automations-list.php:50
+msgid "Service-specific"
+msgstr ""
+
+#: templates/admin/email-automations-list.php:53
+#: templates/admin/services-list.php:56
+#: templates/admin/staff-list.php:57
+msgid "Edit"
+msgstr ""
+
+#: templates/admin/email-logs.php:26
+msgid "Every automated email Bookingistic attempted to send."
+msgstr ""
+
+#: templates/admin/email-logs.php:35
+msgid "Sent"
+msgstr ""
+
+#: templates/admin/email-logs.php:36
+msgid "Failed"
+msgstr ""
+
+#: templates/admin/email-logs.php:40
+#: templates/admin/email-logs.php:68
+msgid "Automation"
+msgstr ""
+
+#: templates/admin/integrations.php:19
+msgid "Plug Bookingistic into the rest of your stack. Each integration is opt-in and only loads its hooks when enabled."
+msgstr ""
+
+#: templates/admin/integrations.php:23
+msgid "Integration settings saved."
+msgstr ""
+
+#: templates/admin/integrations.php:26
+msgid "Elementor"
+msgstr ""
+
+#: templates/admin/integrations.php:27
+msgid "Enable the Bookingistic Form widget for Elementor Free. The integration remains enabled by default for existing sites."
+msgstr ""
+
+#: templates/admin/integrations.php:33
+msgid "Enable Bookingistic Form widget"
+msgstr ""
+
+#: templates/admin/integrations.php:59
+msgid "Not available"
+msgstr ""
+
+#: templates/admin/integrations.php:61
+msgid "Connected"
+msgstr ""
+
+#: templates/admin/integrations.php:63
+msgid "Not connected"
+msgstr ""
+
+#: templates/admin/integrations.php:77
+msgid "Saved"
+msgstr ""
+
+#: templates/admin/integrations.php:83
+msgid "WooCommerce is not active on this site. Install and activate WooCommerce to use this integration."
+msgstr ""
+
+#: templates/admin/integrations.php:85
+msgid "Required dependencies are not available in this environment."
+msgstr ""
+
+#: templates/admin/integrations.php:91
+msgid "Configure"
+msgstr ""
+
+#: templates/admin/integrations.php:91
+msgid "Connect"
+msgstr ""
+
+#: templates/admin/integrations.php:105
+msgid "Activate this integration"
+msgstr ""
+
+#: templates/admin/payments.php:44
+msgid "Payment methods and the full ledger of every payment attempt."
+msgstr ""
+
+#: templates/admin/payments.php:49
+msgid "Payment settings saved."
+msgstr ""
+
+#: templates/admin/payments.php:52
 msgid "Payment record updated."
 msgstr ""
 
+#: templates/admin/payments.php:60
+msgid "No payment gateways are available yet. Install WooCommerce to collect payments for paid bookings, or add a gateway via the bookingistic_payment_gateways filter."
+msgstr ""
+
+#: templates/admin/payments.php:65
+msgid "Payment methods"
+msgstr ""
+
+#: templates/admin/payments.php:84
+msgid "Save payment methods"
+msgstr ""
+
+#: templates/admin/payments.php:91
+msgid "Payment records"
+msgstr ""
+
+#: templates/admin/payments.php:106
+#: templates/admin/payments.php:129
+msgid "Provider"
+msgstr ""
+
+#: templates/admin/payments.php:120
+msgid "No payment records yet. Records appear here once a paid booking goes through a payment method."
+msgstr ""
+
+#: templates/admin/payments.php:128
+msgid "Guest"
+msgstr ""
+
+#: templates/admin/payments.php:130
+msgid "Reference"
+msgstr ""
+
+#: templates/admin/payments.php:131
+msgid "Amount"
+msgstr ""
+
+#: templates/admin/payments.php:155
+msgid "Mark paid"
+msgstr ""
+
+#: templates/admin/payments.php:163
+msgid "Refund"
+msgstr ""
+
+#: templates/admin/reports.php:21
+msgid "Live summaries of your booking activity — computed straight from your data."
+msgstr ""
+
+#: templates/admin/reports.php:28
+msgid "No booking data yet. Reports appear here as soon as bookings start coming in."
+msgstr ""
+
+#: templates/admin/reports.php:49
+msgid "Bookings by service"
+msgstr ""
+
+#: templates/admin/reports.php:67
+msgid "Bookings per week"
+msgstr ""
+
+#: templates/admin/reports.php:69
+msgid "No scheduled bookings yet."
+msgstr ""
+
+#: templates/admin/service-edit.php:14
+msgid "Add service"
+msgstr ""
+
+#: templates/admin/service-edit.php:14
+msgid "Edit service"
+msgstr ""
+
+#: templates/admin/service-edit.php:26
+#: templates/admin/services-list.php:37
+msgid "Slug"
+msgstr ""
+
+#: templates/admin/service-edit.php:30
+msgid "Short description"
+msgstr ""
+
+#: templates/admin/service-edit.php:34
+msgid "Description"
+msgstr ""
+
+#: templates/admin/service-edit.php:38
+msgid "Duration (minutes)"
+msgstr ""
+
+#: templates/admin/service-edit.php:42
+msgid "Buffer before / after (min)"
+msgstr ""
+
+#: templates/admin/service-edit.php:50
+#: templates/admin/services-list.php:39
+msgid "Price"
+msgstr ""
+
+#: templates/admin/service-edit.php:54
+msgid "Deposit (%)"
+msgstr ""
+
+#: templates/admin/service-edit.php:57
+msgid "Require only a percentage of the price upfront (0 = full amount). Supported by connected payment gateways."
+msgstr ""
+
+#: templates/admin/service-edit.php:61
+msgid "Category"
+msgstr ""
+
+#: templates/admin/service-edit.php:65
+msgid "Booking type"
+msgstr ""
+
+#: templates/admin/service-edit.php:75
+#: templates/admin/services-list.php:40
+msgid "Confirmation"
+msgstr ""
+
+#: templates/admin/service-edit.php:78
+msgid "Auto-confirm"
+msgstr ""
+
+#: templates/admin/service-edit.php:79
+msgid "Manual approval"
+msgstr ""
+
+#: templates/admin/service-edit.php:84
+msgid "Max attendees"
+msgstr ""
+
+#: templates/admin/service-edit.php:97
+msgid "Sort order"
+msgstr ""
+
+#: templates/admin/services-list.php:19
+msgid "Bookable offerings — duration, pricing, deposits, and confirmation flow."
+msgstr ""
+
+#: templates/admin/services-list.php:24
+msgid "Service saved."
+msgstr ""
+
+#: templates/admin/services-list.php:30
+msgid "Each service gets its own booking form via shortcode or Elementor widget."
+msgstr ""
+
+#: templates/admin/services-list.php:38
+msgid "Duration"
+msgstr ""
+
+#: templates/admin/services-list.php:42
+msgid "Shortcode"
+msgstr ""
+
+#: templates/admin/settings.php:25
+msgid "Business profile, notifications, availability rules, and branding."
+msgstr ""
+
+#: templates/admin/settings.php:30
+msgid "Settings saved."
+msgstr ""
+
+#: templates/admin/settings.php:39
+msgid "Business"
+msgstr ""
+
+#: templates/admin/settings.php:41
+msgid "Business name"
+msgstr ""
+
+#: templates/admin/settings.php:43
+msgid "Business email"
+msgstr ""
+
+#: templates/admin/settings.php:45
+msgid "Business phone"
+msgstr ""
+
+#: templates/admin/settings.php:47
+msgid "Business address"
+msgstr ""
+
+#: templates/admin/settings.php:49
+msgid "Business logo URL"
+msgstr ""
+
+#: templates/admin/settings.php:58
+msgid "Email sender"
+msgstr ""
+
+#: templates/admin/settings.php:60
+msgid "From name"
+msgstr ""
+
+#: templates/admin/settings.php:62
+msgid "From email"
+msgstr ""
+
+#: templates/admin/settings.php:64
+msgid "Reply-To"
+msgstr ""
+
+#: templates/admin/settings.php:66
+msgid "Admin notification email"
+msgstr ""
+
+#: templates/admin/settings.php:68
+msgid "Staff notification email"
+msgstr ""
+
+#: templates/admin/settings.php:75
+msgid "Availability"
+msgstr ""
+
+#: templates/admin/settings.php:77
+msgid "Minimum notice (hours)"
+msgstr ""
+
+#: templates/admin/settings.php:79
+msgid "Maximum advance booking (days)"
+msgstr ""
+
+#: templates/admin/settings.php:81
+msgid "Slot interval (min)"
+msgstr ""
+
+#: templates/admin/settings.php:83
+msgid "Cancellation window (hrs)"
+msgstr ""
+
+#: templates/admin/settings.php:85
+msgid "Reschedule window (hrs)"
+msgstr ""
+
+#: templates/admin/settings.php:87
+#: templates/admin/staff-edit.php:155
+msgid "Working hours"
+msgstr ""
+
+#: templates/admin/settings.php:93
+msgid "Working days"
+msgstr ""
+
+#: templates/admin/settings.php:107
+msgid "Holidays"
+msgstr ""
+
+#: templates/admin/settings.php:108
+msgid "Dates the whole business is closed. Availability returns zero slots on any date in these ranges, regardless of staff."
+msgstr ""
+
+#: templates/admin/settings.php:111
+#: templates/admin/staff-edit.php:181
+msgid "From"
+msgstr ""
+
+#: templates/admin/settings.php:112
+#: templates/admin/staff-edit.php:182
+msgid "To"
+msgstr ""
+
+#: templates/admin/settings.php:132
+#: templates/admin/staff-edit.php:202
+msgid "Add date range"
+msgstr ""
+
+#: templates/admin/settings.php:138
+msgid "Email footer"
+msgstr ""
+
+#: templates/admin/settings.php:141
+msgid "Custom footer text"
+msgstr ""
+
+#: templates/admin/settings.php:144
+msgid "Optional text (plain text or basic HTML) shown at the bottom of every automated email. Leave empty for no footer."
+msgstr ""
+
+#: templates/admin/settings.php:152
+msgid "Save settings"
+msgstr ""
+
+#: templates/admin/settings.php:153
+msgid "Changes apply to new bookings and emails immediately."
+msgstr ""
+
+#: templates/admin/staff-edit.php:55
+msgid "Add staff"
+msgstr ""
+
+#: templates/admin/staff-edit.php:55
+msgid "Edit staff"
+msgstr ""
+
+#: templates/admin/staff-edit.php:61
+msgid "Staff saved."
+msgstr ""
+
+#: templates/admin/staff-edit.php:82
+msgid "Photo URL"
+msgstr ""
+
+#: templates/admin/staff-edit.php:84
+msgid "Bio"
+msgstr ""
+
+#: templates/admin/staff-edit.php:86
+msgid "Daily booking limit"
+msgstr ""
+
+#: templates/admin/staff-edit.php:88
+msgid "0 = unlimited."
+msgstr ""
+
+#: templates/admin/staff-edit.php:108
+msgid "Google Calendar disconnected."
+msgstr ""
+
+#: templates/admin/staff-edit.php:109
+msgid "Google Calendar busy times refreshed."
+msgstr ""
+
+#: templates/admin/staff-edit.php:110
+msgid "Google Calendar action failed — check the OAuth settings under Integrations."
+msgstr ""
+
+#: templates/admin/staff-edit.php:117
+msgid "Save this staff member first, then connect their Google Calendar."
+msgstr ""
+
+#: templates/admin/staff-edit.php:119
+msgid "Connected — confirmed bookings sync to their Google Calendar and external events block booking slots."
+msgstr ""
+
+#: templates/admin/staff-edit.php:124
+msgid "Sync now"
+msgstr ""
+
+#: templates/admin/staff-edit.php:130
+msgid "Disconnect"
+msgstr ""
+
+#: templates/admin/staff-edit.php:133
+msgid "Connect Google Calendar"
+msgstr ""
+
+#: templates/admin/staff-edit.php:134
+msgid "Two-way sync: confirmed bookings appear in their calendar, and their external events automatically block booking slots. Refreshed every 15 minutes."
+msgstr ""
+
+#: templates/admin/staff-edit.php:136
+msgid "To enable per-staff Google Calendar sync, add an OAuth Client ID + Secret under Bookingistic → Integrations → Google Calendar."
+msgstr ""
+
+#: templates/admin/staff-edit.php:139
+msgid "Assigned services"
+msgstr ""
+
+#: templates/admin/staff-edit.php:141
+msgid "No services yet."
+msgstr ""
+
+#: templates/admin/staff-edit.php:143
+msgid "Customers booking a service can be matched to any assigned staff member."
+msgstr ""
+
+#: templates/admin/staff-edit.php:156
+msgid "When unchecked, the staff member is off that day. Times are in the business timezone."
+msgstr ""
+
+#: templates/admin/staff-edit.php:160
+msgid "Working?"
+msgstr ""
+
+#: templates/admin/staff-edit.php:161
+msgid "Start"
+msgstr ""
+
+#: templates/admin/staff-edit.php:162
+msgid "End"
+msgstr ""
+
+#: templates/admin/staff-edit.php:177
+msgid "Days off"
+msgstr ""
+
+#: templates/admin/staff-edit.php:178
+msgid "Specific dates this person is unavailable. Use the From/To range for vacations."
+msgstr ""
+
+#: templates/admin/staff-edit.php:206
+msgid "Save staff"
+msgstr ""
+
+#: templates/admin/staff-edit.php:211
+msgid "Delete this staff member? Existing bookings are kept, just unlinked from this staff record."
+msgstr ""
+
+#: templates/admin/staff-edit.php:215
+msgid "Delete staff"
+msgstr ""
+
+#: templates/admin/staff-list.php:19
+msgid "Team members, working hours, and Google Calendar sync."
+msgstr ""
+
+#: templates/admin/staff-list.php:24
+msgid "Staff deleted."
+msgstr ""
+
+#: templates/admin/staff-list.php:32
+msgid "No staff yet. For solo operators, bookings default to a single host using the business working hours from Settings — adding staff is optional."
+msgstr ""
+
+#: templates/admin/staff-list.php:45
+msgid "Daily limit"
+msgstr ""
+
+#: templates/frontend/form-classic.php:43
+#: templates/frontend/form-minimal.php:29
+#: templates/frontend/form-split.php:32
+msgid "min"
+msgstr ""
+
+#: templates/frontend/form-classic.php:58
+msgid "Instant confirmation email"
+msgstr ""
+
+#: templates/frontend/form-classic.php:59
+msgid "Reschedule or cancel anytime"
+msgstr ""
+
+#: templates/frontend/form-classic.php:60
+msgid "No spam — just your booking"
+msgstr ""
+
+#: templates/frontend/form-classic.php:71
+msgid "Choose a date & time"
+msgstr ""
+
+#: templates/frontend/form-classic.php:77
+msgid "Host"
+msgstr ""
+
+#: templates/frontend/form-classic.php:78
+msgid "Any"
+msgstr ""
+
+#: templates/frontend/form-classic.php:87
+#: templates/frontend/form-minimal.php:53
+#: templates/frontend/form-modern.php:73
+#: templates/frontend/form-split.php:60
+msgid "Choose a day"
+msgstr ""
+
+#: templates/frontend/form-classic.php:89
+#: templates/frontend/form-minimal.php:55
+#: templates/frontend/form-modern.php:77
+#: templates/frontend/form-split.php:62
+msgid "Available times"
+msgstr ""
+
+#: templates/frontend/form-classic.php:106
+#: templates/frontend/form-modern.php:95
+msgid "Your details"
+msgstr ""
+
+#: templates/frontend/form-classic.php:113
+#: templates/frontend/form-minimal.php:77
+#: templates/frontend/form-modern.php:102
+#: templates/frontend/form-split.php:86
+msgid "Full name"
+msgstr ""
+
+#: templates/frontend/form-classic.php:126
+#: templates/frontend/form-modern.php:114
+#: templates/frontend/form-split.php:100
+msgid "Company / Website"
+msgstr ""
+
+#: templates/frontend/form-classic.php:131
+#: templates/frontend/form-minimal.php:90
+#: templates/frontend/form-modern.php:118
+#: templates/frontend/form-split.php:105
+msgid "Notes (optional)"
+msgstr ""
+
+#: templates/frontend/form-classic.php:137
+#: templates/frontend/form-minimal.php:96
+#: templates/frontend/form-modern.php:123
+#: templates/frontend/form-split.php:110
+msgid "Back"
+msgstr ""
+
+#: templates/frontend/form-minimal.php:44
+#: templates/frontend/form-modern.php:64
+#: templates/frontend/form-split.php:51
+msgid "Any host"
+msgstr ""
+
+#: templates/frontend/form-modern.php:30
+msgid "Book an appointment"
+msgstr ""
+
+#. translators: %d: service duration in minutes.
+#: templates/frontend/form-modern.php:44
+#, php-format
+msgid "%d minute"
+msgid_plural "%d minutes"
+msgstr[0] ""
+msgstr[1] ""
+
+#: templates/frontend/form-modern.php:62
+msgid "Choose a host"
+msgstr ""
+
+#: templates/frontend/form-split.php:78
+msgid "Almost done — your details"
+msgstr ""

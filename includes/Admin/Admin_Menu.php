@@ -43,6 +43,7 @@ class Admin_Menu {
 		add_submenu_page( self::SLUG, __( 'Payments', 'bookingistic' ), __( 'Payments', 'bookingistic' ), $cap, self::SLUG . '-payments', [ Payments_Page::class, 'render' ] );
 		add_submenu_page( self::SLUG, __( 'Reports', 'bookingistic' ), __( 'Reports', 'bookingistic' ), $cap, self::SLUG . '-reports', [ Reports_Page::class, 'render' ] );
 		add_submenu_page( self::SLUG, __( 'Integrations', 'bookingistic' ), __( 'Integrations', 'bookingistic' ), $cap, self::SLUG . '-integrations', [ Integrations_Page::class, 'render' ] );
+		add_submenu_page( self::SLUG, __( 'Page Templates', 'bookingistic' ), __( 'Page Templates', 'bookingistic' ), $cap, self::SLUG . '-templates', [ Template_Library_Page::class, 'render' ] );
 		add_submenu_page( self::SLUG, __( 'Settings', 'bookingistic' ), __( 'Settings', 'bookingistic' ), $cap, self::SLUG . '-settings', [ Settings_Page::class, 'render' ] );
 	}
 
@@ -60,6 +61,7 @@ class Admin_Menu {
 		Staff_Page::maybe_save();
 		Staff_Page::maybe_gcal();
 		Integrations_Page::maybe_save();
+		Template_Library_Page::maybe_import();
 		Payments_Page::maybe_save();
 		Payments_Page::maybe_act();
 	}

@@ -1,0 +1,385 @@
+{
+    "title": "Bookingistic — Classic barber",
+    "type": "page",
+    "version": "0.4",
+    "page_settings": [],
+    "content": [
+        {
+            "id": "0000003a",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_direction": "column",
+                "flex_direction_mobile": "column",
+                "align_items": "center",
+                "gap": {
+                    "unit": "px",
+                    "size": 30
+                },
+                "background_background": "classic",
+                "background_color": "#2b1a1c",
+                "padding": {
+                    "unit": "px",
+                    "top": "72",
+                    "right": "6",
+                    "bottom": "72",
+                    "left": "6",
+                    "isLinked": false
+                },
+                "_title": "Classic barber — center hero"
+            },
+            "elements": [
+                {
+                    "id": "00000037",
+                    "elType": "container",
+                    "settings": {
+                        "content_width": "full",
+                        "width": {
+                            "unit": "%",
+                            "size": 100
+                        },
+                        "flex_direction": "column",
+                        "justify_content": "center",
+                        "padding": {
+                            "unit": "px",
+                            "top": "28",
+                            "right": "24",
+                            "bottom": "28",
+                            "left": "24",
+                            "isLinked": false
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "00000034",
+                            "elType": "widget",
+                            "settings": {
+                                "title": "Good cuts. A chair ready for you.",
+                                "header_size": "h1",
+                                "title_color": "#ffffff",
+                                "align": "center",
+                                "_margin": {
+                                    "unit": "px",
+                                    "top": "0",
+                                    "right": "0",
+                                    "bottom": "18",
+                                    "left": "0",
+                                    "isLinked": false
+                                }
+                            },
+                            "elements": [],
+                            "widgetType": "heading"
+                        },
+                        {
+                            "id": "00000035",
+                            "elType": "widget",
+                            "settings": {
+                                "editor": "<p>Book a visit for a classic cut or grooming service. Pick a time and let the shop take it from there.</p>",
+                                "text_color": "#ffffff",
+                                "_margin": {
+                                    "unit": "px",
+                                    "top": "0",
+                                    "right": "0",
+                                    "bottom": "20",
+                                    "left": "0",
+                                    "isLinked": false
+                                }
+                            },
+                            "elements": [],
+                            "widgetType": "text-editor"
+                        },
+                        {
+                            "id": "00000036",
+                            "elType": "widget",
+                            "settings": {
+                                "text": "Choose a time",
+                                "link": {
+                                    "url": "#bookingistic-reservation",
+                                    "is_external": "",
+                                    "nofollow": ""
+                                },
+                                "button_text_color": "#000000",
+                                "background_color": "#c78b57",
+                                "border_radius": {
+                                    "unit": "px",
+                                    "top": "28",
+                                    "right": "28",
+                                    "bottom": "28",
+                                    "left": "28",
+                                    "isLinked": true
+                                },
+                                "align": "center"
+                            },
+                            "elements": [],
+                            "widgetType": "button"
+                        }
+                    ],
+                    "isInner": false
+                },
+                {
+                    "id": "00000039",
+                    "elType": "container",
+                    "settings": {
+                        "content_width": "full",
+                        "width": {
+                            "unit": "%",
+                            "size": 86
+                        },
+                        "flex_direction": "column",
+                        "background_background": "classic",
+                        "background_color": "#ffffff",
+                        "border_radius": {
+                            "unit": "px",
+                            "top": "22",
+                            "right": "22",
+                            "bottom": "22",
+                            "left": "22",
+                            "isLinked": true
+                        },
+                        "padding": {
+                            "unit": "px",
+                            "top": "28",
+                            "right": "26",
+                            "bottom": "28",
+                            "left": "26",
+                            "isLinked": false
+                        },
+                        "box_shadow_box_shadow_type": "yes",
+                        "box_shadow_box_shadow": {
+                            "horizontal": 0,
+                            "vertical": 18,
+                            "blur": 50,
+                            "spread": 0,
+                            "color": "rgba(11,30,24,0.16)"
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "00000038",
+                            "elType": "widget",
+                            "settings": {
+                                "service_id": "0",
+                                "service_slug": "",
+                                "require_explicit_service": "yes",
+                                "template": "split",
+                                "calendar_view": "month"
+                            },
+                            "elements": [],
+                            "widgetType": "bookingistic_form"
+                        }
+                    ],
+                    "isInner": false
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "00000041",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_direction": "row",
+                "flex_direction_mobile": "column",
+                "flex_wrap": "wrap",
+                "gap": {
+                    "unit": "px",
+                    "size": 18
+                },
+                "padding": {
+                    "unit": "px",
+                    "top": "44",
+                    "right": "6",
+                    "bottom": "44",
+                    "left": "6",
+                    "isLinked": false
+                },
+                "_title": "What to expect"
+            },
+            "elements": [
+                {
+                    "id": "0000003c",
+                    "elType": "container",
+                    "settings": {
+                        "width": {
+                            "unit": "%",
+                            "size": 33.333
+                        },
+                        "flex_direction": "column",
+                        "justify_content": "center",
+                        "background_background": "classic",
+                        "background_color": "#ffffff",
+                        "border_radius": {
+                            "unit": "px",
+                            "top": "16",
+                            "right": "16",
+                            "bottom": "16",
+                            "left": "16",
+                            "isLinked": true
+                        },
+                        "padding": {
+                            "unit": "px",
+                            "top": "18",
+                            "right": "16",
+                            "bottom": "18",
+                            "left": "16",
+                            "isLinked": false
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "0000003b",
+                            "elType": "widget",
+                            "settings": {
+                                "title": "Choose your service",
+                                "header_size": "h3",
+                                "title_color": "#1b3026",
+                                "align": "center"
+                            },
+                            "elements": [],
+                            "widgetType": "heading"
+                        }
+                    ],
+                    "isInner": false
+                },
+                {
+                    "id": "0000003e",
+                    "elType": "container",
+                    "settings": {
+                        "width": {
+                            "unit": "%",
+                            "size": 33.333
+                        },
+                        "flex_direction": "column",
+                        "justify_content": "center",
+                        "background_background": "classic",
+                        "background_color": "#ffffff",
+                        "border_radius": {
+                            "unit": "px",
+                            "top": "16",
+                            "right": "16",
+                            "bottom": "16",
+                            "left": "16",
+                            "isLinked": true
+                        },
+                        "padding": {
+                            "unit": "px",
+                            "top": "18",
+                            "right": "16",
+                            "bottom": "18",
+                            "left": "16",
+                            "isLinked": false
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "0000003d",
+                            "elType": "widget",
+                            "settings": {
+                                "title": "See available times",
+                                "header_size": "h3",
+                                "title_color": "#1b3026",
+                                "align": "center"
+                            },
+                            "elements": [],
+                            "widgetType": "heading"
+                        }
+                    ],
+                    "isInner": false
+                },
+                {
+                    "id": "00000040",
+                    "elType": "container",
+                    "settings": {
+                        "width": {
+                            "unit": "%",
+                            "size": 33.333
+                        },
+                        "flex_direction": "column",
+                        "justify_content": "center",
+                        "background_background": "classic",
+                        "background_color": "#ffffff",
+                        "border_radius": {
+                            "unit": "px",
+                            "top": "16",
+                            "right": "16",
+                            "bottom": "16",
+                            "left": "16",
+                            "isLinked": true
+                        },
+                        "padding": {
+                            "unit": "px",
+                            "top": "18",
+                            "right": "16",
+                            "bottom": "18",
+                            "left": "16",
+                            "isLinked": false
+                        }
+                    },
+                    "elements": [
+                        {
+                            "id": "0000003f",
+                            "elType": "widget",
+                            "settings": {
+                                "title": "Arrive ready for your visit",
+                                "header_size": "h3",
+                                "title_color": "#1b3026",
+                                "align": "center"
+                            },
+                            "elements": [],
+                            "widgetType": "heading"
+                        }
+                    ],
+                    "isInner": false
+                }
+            ],
+            "isInner": false
+        },
+        {
+            "id": "00000044",
+            "elType": "container",
+            "settings": {
+                "content_width": "full",
+                "flex_direction": "column",
+                "justify_content": "center",
+                "align_items": "center",
+                "background_background": "classic",
+                "background_color": "#f6f7f4",
+                "padding": {
+                    "unit": "px",
+                    "top": "56",
+                    "right": "12",
+                    "bottom": "56",
+                    "left": "12",
+                    "isLinked": false
+                },
+                "_title": "How booking works"
+            },
+            "elements": [
+                {
+                    "id": "00000042",
+                    "elType": "widget",
+                    "settings": {
+                        "title": "A booking flow that keeps the next step clear.",
+                        "header_size": "h2",
+                        "title_color": "#1b3026",
+                        "align": "center"
+                    },
+                    "elements": [],
+                    "widgetType": "heading"
+                },
+                {
+                    "id": "00000043",
+                    "elType": "widget",
+                    "settings": {
+                        "editor": "<p>Choose the service, date, and available time that suit you. Add your details and the team will follow up with the booking information.</p>",
+                        "text_color": "#53635b",
+                        "align": "center"
+                    },
+                    "elements": [],
+                    "widgetType": "text-editor"
+                }
+            ],
+            "isInner": false
+        }
+    ]
+}

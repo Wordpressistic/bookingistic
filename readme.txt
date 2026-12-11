@@ -2,9 +2,9 @@
 Contributors: developershuvo
 Tags: booking, appointment, appointments, calendar, scheduling
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.6.0
+Stable tag: 2.7.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,6 +38,10 @@ Salon/Spa, Clinic/Medical, Fitness/Yoga, Tutoring, Consulting, Home Services —
 **Elementor widget**
 
 Drag-and-drop the Bookingistic Form widget with live controls for service, template, and calendar view. (Appears automatically when Elementor is active.)
+
+**15 Elementor Free landing-page designs**
+
+Open **Bookingistic → Page Templates** to browse taxi, barbershop, tour-guide, wellness, and home-service layouts. Create a draft preview with one click, optionally map an active service from your site, then edit the page in Elementor Free. An unmapped booking form stays safely unconfigured until you choose its service. Elementor Pro is not required.
 
 **Real scheduling engine**
 
@@ -114,9 +118,9 @@ No external CDN calls, no jQuery dependency, one small CSS + one JS file, loaded
 
 == Screenshots ==
 
-1. Calendar — month view with filters and booking events
-2. Calendar — week view for staff planning
-3. Calendar — list view for upcoming bookings
+1. Template library — browse 15 editable Elementor Free landing pages for five service categories.
+2. Airport transfer page — a mapped Bookingistic form with customer-local dates and available times.
+3. Elementor Free editor — customize the landing page and its site-local Bookingistic service mapping.
 4. Classic template — two-panel booking form with service details and available times
 5. Modern Card template — compact card layout with calendar and time selection
 6. Split Hero template — full-width branded booking experience
@@ -142,6 +146,17 @@ This plugin can connect to Google Calendar so each staff member can two-way sync
 * Google Privacy Policy: https://policies.google.com/privacy
 
 == Changelog ==
+
+= 2.7.0 =
+* Fixed: availability, booking admission and signed rescheduling now apply service buffers using half-open interval boundaries and account for shared staff across services.
+* New: 15 editable Elementor Free landing-page designs with an in-plugin gallery, local service mapping, styled draft previews, and direct Elementor editing. Elementor Pro is not required.
+* Changed: Elementor integration can be disabled in Integrations while keeping the core plugin available.
+* Fixed: saved Elementor widgets render again after re-enabling the integration by clearing Elementor's generated output cache when the setting changes.
+* Hardening: slot admission uses ordered InnoDB row locks, rejects an already-open caller transaction, and reports failed database commits instead of signaling a successful booking.
+  * Fixed: business and staff schedules, holidays, days off, and staff daily limits use the operator timezone; customer calendar dates select intersecting operator days and display those slots in the customer's timezone.
+  * Fixed: booking confirmation and signed rescheduling recheck the operator schedule, and slot generation handles both DST transitions using UTC instants.
+  * Fixed: the ordinary form automatically uses the only assigned staff member, and availability REST results reflect new bookings immediately.
+* Compatibility: existing Elementor widgets and shortcodes preserve their legacy service-selection behavior; imported pages require an explicit site-local mapping before the booking form becomes active.
 
 = 2.6.0 =
 * New: premium booking-form design language across all four form designs and all three calendar views — elevated card, step progress ("Step 1 of 3"), service summary card with price pill, day tiles, time pills and a live "Continue with Tue at 1:30 PM →" button

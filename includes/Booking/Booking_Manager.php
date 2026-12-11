@@ -42,12 +42,13 @@ class Booking_Manager {
 		// Serialize concurrent submissions on this staff/service row so two
 		// requests cannot both pass the overlap check before either inserts.
 		$locked = Booking_Repository::begin_slot_lock( $staff_id, $service_id );
+		if ( ! $locked ) {
+			return new \WP_Error( 'slot_lock_unavailable', __( 'We could not safely reserve this time. Please try again.', 'bookingistic' ), [ 'status' => 503 ] );
+		}
 
 		$validation = Booking_Validator::validate_slot( $service_id, $start_utc, $staff_id );
 		if ( is_wp_error( $validation ) ) {
-			if ( $locked ) {
-				Booking_Repository::rollback_slot_lock();
-			}
+			Booking_Repository::rollback_slot_lock();
 			return $validation;
 		}
 
@@ -70,14 +71,13 @@ class Booking_Manager {
 			]
 		);
 		if ( is_wp_error( $booking ) ) {
-			if ( $locked ) {
-				Booking_Repository::rollback_slot_lock();
-			}
+			Booking_Repository::rollback_slot_lock();
 			return $booking;
 		}
 
-		if ( $locked ) {
-			Booking_Repository::commit_slot_lock();
+		if ( ! Booking_Repository::commit_slot_lock() ) {
+			Booking_Repository::rollback_slot_lock();
+			return new \WP_Error( 'booking_commit_failed', __( 'We could not confirm this booking. Please try again.', 'bookingistic' ), [ 'status' => 503 ] );
 		}
 
 		do_action( 'bookingistic_booking_submitted', $booking, $customer, $service );
@@ -143,6 +143,9 @@ class Booking_Manager {
 			return $booking;
 		}
 		$updated = Booking_Repository::update( $booking_id, [ 'status' => $status ] );
+		if ( is_wp_error( $updated ) ) {
+			return $updated;
+		}
 		do_action( 'bookingistic_booking_status_changed', $updated, $booking['status'] );
 		if ( $status === 'confirmed' ) {
 			do_action( 'bookingistic_booking_confirmed', $updated, null, null );

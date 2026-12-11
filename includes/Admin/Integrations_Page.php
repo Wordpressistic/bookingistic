@@ -19,6 +19,7 @@ class Integrations_Page {
 
 	public static function render(): void {
 		$integrations = Integrations_Manager::all();
+		$elementor_enabled = get_option( 'bookingistic_elementor_enabled', 'yes' ) !== 'no';
 
 		// UI metadata: dashicon + one-line category tag per slug (card grid only).
 		$ui_map = [
@@ -39,6 +40,13 @@ class Integrations_Page {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- nonce verified below before any processing.
 		$action = sanitize_key( wp_unslash( $_POST['bookingistic_admin_action'] ?? '' ) );
 		if ( 'save_integration' !== $action ) {
+			if ( 'save_elementor_integration' === $action ) {
+				\Bookingistic\Core\Capabilities::verify( \Bookingistic\Core\Capabilities::MANAGE );
+				check_admin_referer( 'bookingistic_admin_elementor_integration' );
+				update_option( 'bookingistic_elementor_enabled', ! empty( $_POST['elementor_enabled'] ) ? 'yes' : 'no' );
+				wp_safe_redirect( admin_url( 'admin.php?page=bookingistic-integrations&saved=elementor' ) );
+				exit;
+			}
 			return;
 		}
 		\Bookingistic\Core\Capabilities::verify( \Bookingistic\Core\Capabilities::MANAGE );

@@ -14,7 +14,7 @@ defined( 'ABSPATH' ) || exit;
 class Slot_Generator {
 
 	/**
-	 * @param string             $date            Date in YYYY-MM-DD (in $tz).
+	 * @param string             $date            Operator-local date in YYYY-MM-DD.
 	 * @param string             $work_start_hhmm e.g. '09:00'.
 	 * @param string             $work_end_hhmm   e.g. '17:00'.
 	 * @param int                $duration_min    Service duration in minutes.
@@ -45,26 +45,30 @@ class Slot_Generator {
 			return [];
 		}
 
+		// Step through real instants so a fall-back hour yields both distinct
+		// occurrences and a spring-forward gap never creates a nonexistent slot.
+		$cursor_utc = $cursor->setTimezone( Date_Time::utc() );
+		$end_utc    = $end->setTimezone( Date_Time::utc() );
 		while ( true ) {
-			$slot_start = $cursor->modify( '+' . $buffer_before . ' minutes' );
-			$slot_end   = $slot_start->modify( '+' . $duration_min . ' minutes' );
-			$bound_end  = $slot_end->modify( '+' . $buffer_after . ' minutes' );
+			$slot_start_utc = $cursor_utc->modify( '+' . $buffer_before . ' minutes' );
+			$slot_end_utc   = $slot_start_utc->modify( '+' . $duration_min . ' minutes' );
+			$bound_end_utc  = $slot_end_utc->modify( '+' . $buffer_after . ' minutes' );
 
-			if ( $bound_end > $end ) {
+			if ( $bound_end_utc > $end_utc ) {
 				break;
 			}
 
-			$start_utc = $slot_start->setTimezone( Date_Time::utc() );
-			$end_utc   = $slot_end->setTimezone( Date_Time::utc() );
+			$slot_start = $slot_start_utc->setTimezone( $tz );
+			$slot_end   = $slot_end_utc->setTimezone( $tz );
 
 			$slots[] = [
 				'start_local' => $slot_start->format( 'Y-m-d H:i' ),
 				'end_local'   => $slot_end->format( 'Y-m-d H:i' ),
-				'start_utc'   => $start_utc->format( 'Y-m-d H:i:s' ),
-				'end_utc'     => $end_utc->format( 'Y-m-d H:i:s' ),
+				'start_utc'   => $slot_start_utc->format( 'Y-m-d H:i:s' ),
+				'end_utc'     => $slot_end_utc->format( 'Y-m-d H:i:s' ),
 			];
 
-			$cursor = $cursor->modify( '+' . max( 1, $interval_min ) . ' minutes' );
+			$cursor_utc = $cursor_utc->modify( '+' . max( 1, $interval_min ) . ' minutes' );
 		}
 
 		return $slots;
