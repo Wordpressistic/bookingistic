@@ -21,6 +21,16 @@ Bookingistic can asynchronously POST booking confirmations, reschedules, and can
 - **Zoho CRM:** Use a booking/activity record or your own custom module, not Contacts. Map the Bookingistic booking ID to your external reference field and use an idempotent update when available. This version does not send the identity fields needed to create contacts.
 - **Other receivers:** Accept POST JSON, use the UUID to identify retries, return a 2xx only after your durable queue accepts an event, and subscribe only to the event types your workflow handles.
 
+## Release-candidate coverage
+
+Keep WooCommerce-paid flows disconnected from production automations until tested. A payment callback can run at both Processing and Completed and produce separate confirmation IDs for one booking. The receiver's UUID deduplication covers delivery retries, not these separate callbacks. A WooCommerce refund or order cancellation is not itself a booking cancellation.
+
+Use a disposable, no-charge environment for verification:
+
+- Check the actual destination row and automation run history. A webhook acknowledgment does not prove either a Google Sheets insert or a Zoho write. In a combined event sheet, label each site at the relay; booking IDs are local to a site. Keep synthetic test events separate and don't treat the sheet as the latest booking state.
+- Verify a free booking's confirm, reschedule and cancel sequence. Simulate a transient receiver failure and verify the retry keeps its original event ID.
+- Verify that WooCommerce Processing → Completed produces only one logical confirmation for a pending booking, with and without auto-complete. An already-cancelled booking must not produce a new confirmation event. Verify that order refunds or cancellations alone don't produce booking-cancellation events.
+
 ## Payload and operation
 
 The JSON schema consists of `schema_version` (1), UUID `event_id`, `event`, ISO UTC `occurred_at`, boolean `test`, and a `booking` object containing `id`, `service_id`, `start_utc`, and `end_utc` (slot fields may be null). Event types are `booking.confirmed`, `booking.rescheduled`, `booking.cancelled`, and the separate `booking.test` with synthetic IDs and times. The event UUID is also sent as `X-Bookingistic-Event-Id`; the event name is sent as `X-Bookingistic-Event`.
