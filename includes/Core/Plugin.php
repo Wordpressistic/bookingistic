@@ -17,6 +17,7 @@ use Bookingistic\Email\Email_Automation_Manager;
 use Bookingistic\Frontend\Assets as Frontend_Assets;
 use Bookingistic\Frontend\Payment_Shortcode;
 use Bookingistic\Frontend\Shortcode;
+use Bookingistic\Integrations\AI\Read_Only_Abilities;
 use Bookingistic\Integrations\Elementor\Elementor_Module;
 use Bookingistic\Integrations\Integrations_Manager;
 use Bookingistic\Payments\Payment_Manager;
@@ -52,6 +53,9 @@ final class Plugin {
 
 		// REST API.
 		add_action( 'rest_api_init', [ REST_Controller::class, 'register_routes' ] );
+
+		// Optional AI interoperability; never changes the guest booking form.
+		Read_Only_Abilities::boot();
 
 		// Frontend.
 		Shortcode::register();
