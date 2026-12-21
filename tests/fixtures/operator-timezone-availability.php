@@ -7,13 +7,23 @@
 
 namespace Bookingistic\Database {
 	class Service_Repository {
-		public static function find( int $id ): ?array { return [ 'id' => $id, 'status' => 'active', 'duration_minutes' => 30, 'buffer_before' => 0, 'buffer_after' => 10 ]; }
+		public static function find( int $id ): ?array {
+			return 999 === $id ? null : [ 'id' => $id, 'status' => 8 === $id ? 'inactive' : 'active', 'duration_minutes' => 30, 'buffer_before' => 0, 'buffer_after' => 10 ];
+		}
+		public static function all( array $args ): array {
+			$GLOBALS['ability_service_query'] = $args;
+			return [
+				[ 'id' => '7', 'status' => 'active', 'name' => 'Consultation', 'duration_minutes' => '30', 'internal' => 'do not expose' ],
+				[ 'id' => '8', 'status' => 'inactive', 'name' => 'Hidden', 'duration_minutes' => '30' ],
+				[ 'id' => '9', 'status' => 'active', 'name' => 'Follow-up', 'duration_minutes' => '15' ],
+			];
+		}
 	}
 	class Staff_Repository {
 		public static function find( int $id ): ?array { return [ 'id' => $id, 'working_hours' => $GLOBALS['timezone_staff_hours'] ?? [], 'days_off' => $GLOBALS['timezone_staff_days_off'] ?? [], 'booking_limit_per_day' => $GLOBALS['timezone_staff_limit'] ?? 0 ]; }
 	}
 	class Booking_Repository {
-		public static function in_range( int $service_id, int $staff_id, string $start, string $end ): array { return []; }
+		public static function in_range( int $service_id, int $staff_id, string $start, string $end ): array { return $GLOBALS['ability_bookings'] ?? []; }
 		public static function count_for_staff_day( int $staff_id, string $start, string $end ): int { return $start === ( $GLOBALS['timezone_limited_day_start'] ?? '' ) ? 1 : 0; }
 	}
 }
@@ -29,7 +39,21 @@ namespace {
 	$GLOBALS['bookingistic_test_settings'] = [];
 	if ( ! function_exists( 'get_option' ) ) { function get_option( $key, $default = false ) { return 'bookingistic_settings' === $key ? $GLOBALS['bookingistic_test_settings'] : $default; } }
 	if ( ! function_exists( 'wp_timezone_string' ) ) { function wp_timezone_string() { return $GLOBALS['timezone_wp_default'] ?? 'UTC'; } }
-	function apply_filters( $tag, $value, ...$args ) { return $value; }
+	function apply_filters( $tag, $value, ...$args ) {
+		if ( 'bookingistic_available_slots' === $tag && ! empty( $GLOBALS['ability_extra_slot_fields'] ) ) {
+			$value = array_map( static fn( array $slot ): array => $slot + [ 'customer_email' => 'discard@example.test' ], $value );
+			$value[] = [ 'start_utc' => '2027-02-30 14:00:00', 'end_utc' => '2027-02-30 14:30:00' ];
+		}
+		return $value;
+	}
+	function __( $message, $domain ) { return $message; }
+	function is_wp_error( $value ) { return $value instanceof WP_Error; }
+	function sanitize_text_field( $value ) { return strip_tags( $value ); }
+	function is_user_logged_in() { return $GLOBALS['ability_logged_in'] ?? false; }
+	function current_user_can( $cap ) { return in_array( $cap, $GLOBALS['ability_caps'] ?? [], true ); }
+	function add_action( $hook, $callback ) { $GLOBALS['ability_hooks'][ $hook ] = $callback; }
+	function wp_register_ability_category( $name, $config ) { $GLOBALS['ability_category'][ $name ] = $config; }
+	function wp_register_ability( $name, $config ) { $GLOBALS['ability_registry'][ $name ] = $config; }
 	function t_check( string $label, bool $condition ): void {
 		$GLOBALS['timezone_assertions'] = ( $GLOBALS['timezone_assertions'] ?? 0 ) + 1;
 		if ( $condition ) { echo "PASS: $label\n"; } else { echo "FAIL: $label\n"; $GLOBALS['timezone_failures'] = ( $GLOBALS['timezone_failures'] ?? 0 ) + 1; }
@@ -111,6 +135,53 @@ namespace {
 	$GLOBALS['timezone_wp_default'] = 'America/Chicago';
 	$invalid_operator_zone = Availability_Engine::for_service_date( 7, '2027-01-12', 3 );
 	t_check( 'invalid operator timezone falls back to WordPress timezone', 'America/Chicago' === $invalid_operator_zone['timezone'] && null !== timezone_slot( $invalid_operator_zone, '2027-01-12 15:00:00' ) );
-	echo 'Timezone assertions: ' . (int) $GLOBALS['timezone_assertions'] . "\n";
+	require_once __DIR__ . '/../../includes/Core/Capabilities.php';
+	require_once __DIR__ . '/../../includes/Integrations/AI/Read_Only_Abilities.php';
+	$abilities = \Bookingistic\Integrations\AI\Read_Only_Abilities::class;
+	$abilities::boot();
+	t_check( 'AI abilities are disabled by default', empty( $GLOBALS['ability_hooks'] ) );
+	define( 'BOOKINGISTIC_ENABLE_AI_ABILITIES', true );
+	$abilities::boot();
+	call_user_func( $GLOBALS['ability_hooks']['wp_abilities_api_categories_init'] );
+	call_user_func( $GLOBALS['ability_hooks']['wp_abilities_api_init'] );
+	$registered = $GLOBALS['ability_registry'];
+	t_check( 'only two read-only abilities are registered', [ 'bookingistic/list-services', 'bookingistic/get-availability' ] === array_keys( $registered ) && isset( $GLOBALS['ability_category']['bookingistic'] ) );
+	foreach ( $registered as $name => $ability ) {
+		t_check( "$name is read-only and MCP-discoverable, not registered for core REST", true === $ability['meta']['annotations']['readonly'] && true === $ability['meta']['mcp']['public'] && false === $ability['meta']['show_in_rest'] );
+		t_check( "$name rejects unknown input properties", false === $ability['input_schema']['additionalProperties'] );
+	}
+	$permission = $registered['bookingistic/list-services']['permission_callback'];
+	t_check( 'anonymous callers fail permission', ! call_user_func( $permission ) );
+	$GLOBALS['ability_logged_in'] = true;
+	t_check( 'signed in without the booking capability still fails', ! call_user_func( $permission ) );
+	$GLOBALS['ability_caps'] = [ 'view_bookingistic' ];
+	t_check( 'the existing Bookingistic view capability permits reads', call_user_func( $permission ) );
+	$GLOBALS['bookingistic_test_settings']['timezone']      = 'America/New_York';
+	$GLOBALS['bookingistic_test_settings']['working_start'] = '14:00';
+	$GLOBALS['bookingistic_test_settings']['working_end']   = '16:00';
+
+	$list = $registered['bookingistic/list-services']['execute_callback'];
+	$page = call_user_func( $list, [ 'limit' => 1 ] );
+	t_check( 'services query and output contain only active, projected service fields', [ 'status' => 'active' ] === $GLOBALS['ability_service_query'] && [ [ 'id' => 7, 'name' => 'Consultation', 'duration_minutes' => 30 ] ] === $page['services'] && true === $page['has_more'] );
+	$next = call_user_func( $list, [ 'offset' => 1, 'limit' => 1 ] );
+	t_check( 'service pagination skips inactive rows', 9 === $next['services'][0]['id'] && false === $next['has_more'] );
+	$get = $registered['bookingistic/get-availability']['execute_callback'];
+	$input = [ 'service_id' => 7, 'date' => '2027-01-12' ];
+	$engine = Availability_Engine::for_service_date( 7, $input['date'] );
+	$GLOBALS['ability_extra_slot_fields'] = true;
+	$available = call_user_func( $get, $input );
+	$first = $available['slots'][0];
+	t_check( 'first open slot matches the guest engine and preserves local offset', '2027-01-12T14:00:00-05:00' === $first['start'] && $engine['slots'][0]['start_utc'] === gmdate( 'Y-m-d H:i:s', strtotime( $first['start'] ) ) );
+	t_check( 'filtered rows cannot leak extra fields or malformed timestamps', [ 'start', 'end' ] === array_keys( $first ) && count( $engine['slots'] ) === count( $available['slots'] ) );
+
+	$GLOBALS['ability_bookings'] = [ [ 'start_datetime' => '2027-01-12 19:00:00', 'end_datetime' => '2027-01-12 19:30:00' ] ];
+	$shifted = call_user_func( $get, $input );
+	t_check( 'existing booking shifts the next opening without changing fixture records', '2027-01-12T14:30:00-05:00' === $shifted['slots'][0]['start'] && 1 === count( $GLOBALS['ability_bookings'] ) );
+	$GLOBALS['bookingistic_test_settings']['holidays'] = [ '2027-01-12' ];
+	t_check( 'closed days return an empty result without fabricated slots', [] === call_user_func( $get, $input )['slots'] );
+	t_check( 'inactive services are rejected', 'service_not_found' === call_user_func( $get, [ 'service_id' => 8, 'date' => '2027-01-12' ] )->code );
+	t_check( 'invalid calendar dates are rejected', 'invalid_date' === call_user_func( $get, [ 'service_id' => 7, 'date' => '2027-02-30' ] )->code );
+
+	echo 'Timezone and ability assertions: ' . (int) $GLOBALS['timezone_assertions'] . "\n";
 	exit( ! empty( $GLOBALS['timezone_failures'] ) ? 1 : 0 );
 }
