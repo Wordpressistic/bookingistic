@@ -4,7 +4,7 @@ Tags: booking, appointment, appointments, calendar, scheduling
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.7.0
+Stable tag: 2.8.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -147,7 +147,9 @@ This plugin can connect to Google Calendar so each staff member can two-way sync
 
 == Changelog ==
 
-= 2.8.0-rc.1 =
+= 2.8.0 =
+* Validated admin request inputs for AI settings, migration previews and webhook setup.
+* Prevented duplicate booking confirmations when WooCommerce reports the same payment more than once.
 * Added site-local AI & MCP settings for optional read-only service and availability tools.
 * Added opt-in outbound webhooks and relay guidance for Zapier, Zoho CRM and Google Sheets.
 * Added five migration-source guides and a read-only services CSV preview. No native import or hosted app update is included.

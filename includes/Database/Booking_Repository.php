@@ -210,6 +210,41 @@ class Booking_Repository {
 		return self::find( $id );
 	}
 
+	/**
+	 * Record a paid order without overwriting a non-pending booking status.
+	 *
+	 * Only the callback that wins the conditional write may announce the
+	 * confirmation. Duplicate order status callbacks still record payment.
+	 */
+	public static function mark_paid_and_confirm_pending( int $id ): bool {
+		global $wpdb;
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Conditional write on the plugin table; invalidate the cache after a transition.
+		$transition = $wpdb->update(
+			self::table(),
+			[
+				'status'         => 'confirmed',
+				'payment_status' => 'paid',
+				'updated_at'     => current_time( 'mysql', true ),
+			],
+			[ 'id' => $id, 'status' => 'pending' ],
+			[ '%s', '%s', '%s' ],
+			[ '%d', '%s' ]
+		);
+
+		if ( 1 === $transition ) {
+			wp_cache_delete( 'last_changed', Cache::BOOKINGS );
+			return true;
+		}
+
+		if ( 0 === $transition ) {
+			// The booking was no longer pending. Leave its status untouched.
+			self::update( $id, [ 'payment_status' => 'paid' ] );
+		}
+
+		return false;
+	}
+
 	public static function delete( int $id ): bool {
 		global $wpdb;
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Write to the plugin's own custom table; its cache group is invalidated right after.

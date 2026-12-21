@@ -123,17 +123,10 @@ class WooCommerce_Integration extends Integration_Base {
 		if ( ! $booking_id ) {
 			return;
 		}
-		$booking = Booking_Repository::find( $booking_id );
-		if ( ! $booking ) {
+		if ( ! Booking_Repository::find( $booking_id ) ) {
 			return;
 		}
-		Booking_Repository::update(
-			$booking_id,
-			[
-				'payment_status' => 'paid',
-				'status'         => $booking['status'] === 'pending' ? 'confirmed' : $booking['status'],
-			]
-		);
+		$confirmed_now = Booking_Repository::mark_paid_and_confirm_pending( $booking_id );
 
 		if ( $this->setting( 'auto_complete_virtual' ) ) {
 			$order = wc_get_order( $order_id );
@@ -142,7 +135,14 @@ class WooCommerce_Integration extends Integration_Base {
 			}
 		}
 
-		do_action( 'bookingistic_booking_confirmed', Booking_Repository::find( $booking_id ), null, null );
+		if ( $confirmed_now ) {
+			// Auto-completing can run the same callback again. Only the
+			// callback that changed the booking state can emit this event.
+			$booking = Booking_Repository::find( $booking_id );
+			if ( $booking && 'confirmed' === $booking['status'] ) {
+				do_action( 'bookingistic_booking_confirmed', $booking, null, null );
+			}
+		}
 	}
 
 	public function on_order_refunded( int $order_id ): void {

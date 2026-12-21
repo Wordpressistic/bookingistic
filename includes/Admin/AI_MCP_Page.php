@@ -25,7 +25,8 @@ final class AI_MCP_Page {
 
 	public static function save(): void {
 		self::require_manage();
-		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) ) {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		if ( 'POST' !== $method ) {
 			wp_die( esc_html__( 'Save this setting from the AI & MCP page.', 'bookingistic' ), '', [ 'response' => 405 ] );
 		}
 		check_admin_referer( self::SAVE_ACTION );
