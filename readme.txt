@@ -147,6 +147,12 @@ This plugin can connect to Google Calendar so each staff member can two-way sync
 
 == Changelog ==
 
+= 2.8.0-rc.1 =
+* Added site-local AI & MCP settings for optional read-only service and availability tools.
+* Added opt-in outbound webhooks and relay guidance for Zapier, Zoho CRM and Google Sheets.
+* Added five migration-source guides and a read-only services CSV preview. No native import or hosted app update is included.
+
+
 = 2.7.0 =
 * Fixed: availability, booking admission and signed rescheduling now apply service buffers using half-open interval boundaries and account for shared staff across services.
 * New: 15 editable Elementor Free landing-page designs with an in-plugin gallery, local service mapping, styled draft previews, and direct Elementor editing. Elementor Pro is not required.

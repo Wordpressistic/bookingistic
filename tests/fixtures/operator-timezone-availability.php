@@ -37,7 +37,7 @@ namespace {
 		}
 	}
 	$GLOBALS['bookingistic_test_settings'] = [];
-	if ( ! function_exists( 'get_option' ) ) { function get_option( $key, $default = false ) { return 'bookingistic_settings' === $key ? $GLOBALS['bookingistic_test_settings'] : $default; } }
+	if ( ! function_exists( 'get_option' ) ) { function get_option( $key, $default = false ) { return 'bookingistic_settings' === $key ? $GLOBALS['bookingistic_test_settings'] : ( $GLOBALS['ability_test_options'][ $key ] ?? $default ); } }
 	if ( ! function_exists( 'wp_timezone_string' ) ) { function wp_timezone_string() { return $GLOBALS['timezone_wp_default'] ?? 'UTC'; } }
 	function apply_filters( $tag, $value, ...$args ) {
 		if ( 'bookingistic_available_slots' === $tag && ! empty( $GLOBALS['ability_extra_slot_fields'] ) ) {
@@ -140,8 +140,17 @@ namespace {
 	$abilities = \Bookingistic\Integrations\AI\Read_Only_Abilities::class;
 	$abilities::boot();
 	t_check( 'AI abilities are disabled by default', empty( $GLOBALS['ability_hooks'] ) );
+	$GLOBALS['ability_test_options'][ $abilities::OPTION ] = true;
+	$abilities::boot();
+	t_check( 'Unexpected persisted option cannot opt in', empty( $GLOBALS['ability_hooks'] ) );
+	$GLOBALS['ability_test_options'][ $abilities::OPTION ] = 'yes';
+	$abilities::boot();
+	t_check( 'The saved per-site option activates the dedicated adapter hook', isset( $GLOBALS['ability_hooks']['mcp_adapter_init'] ) );
+	$GLOBALS['ability_hooks'] = [];
+	$GLOBALS['ability_test_options'][ $abilities::OPTION ] = 'no';
 	define( 'BOOKINGISTIC_ENABLE_AI_ABILITIES', true );
 	$abilities::boot();
+	t_check( 'An explicit true constant overrides a disabled admin option', isset( $GLOBALS['ability_hooks']['mcp_adapter_init'] ) );
 	call_user_func( $GLOBALS['ability_hooks']['wp_abilities_api_categories_init'] );
 	call_user_func( $GLOBALS['ability_hooks']['wp_abilities_api_init'] );
 	$registered = $GLOBALS['ability_registry'];

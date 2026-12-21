@@ -20,6 +20,7 @@ use Bookingistic\Frontend\Shortcode;
 use Bookingistic\Integrations\AI\Read_Only_Abilities;
 use Bookingistic\Integrations\Elementor\Elementor_Module;
 use Bookingistic\Integrations\Integrations_Manager;
+use Bookingistic\Integrations\Webhooks\Outbound_Webhooks;
 use Bookingistic\Payments\Payment_Manager;
 use Bookingistic\REST\REST_Controller;
 
@@ -84,6 +85,7 @@ final class Plugin {
 
 		// Integrations (WooCommerce, calendar feeds, Messageistic, CRMistic).
 		Integrations_Manager::register();
+		Outbound_Webhooks::boot();
 
 		// Payments (gateway registry + WooCommerce Orders ledger adapter).
 		// Late priority: WooCommerce still defines its classes after plugins_loaded:5,

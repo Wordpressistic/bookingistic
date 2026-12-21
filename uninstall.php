@@ -21,6 +21,9 @@ delete_option( 'bookingistic_settings' );
 delete_option( 'bookingistic_db_version' );
 delete_option( 'bookingistic_appearance' );
 delete_option( 'bookingistic_integrations' );
+delete_option( 'bookingistic_ai_abilities_enabled' );
+delete_option( 'bookingistic_outbound_webhook' );
+delete_option( 'bookingistic_outbound_webhook_log' );
 
 // Rate-limit transients (bookingistic_rl_*) are short-lived but removed here too.
 global $wpdb;
@@ -35,6 +38,7 @@ $wpdb->query(
 
 wp_clear_scheduled_hook( 'bookingistic_send_reminders' );
 wp_clear_scheduled_hook( 'bookingistic_gcal_sync' );
+wp_unschedule_hook( 'bookingistic_outbound_webhook_dispatch' );
 
 // Capabilities cleanup.
 $bookingistic_role = get_role( 'administrator' );

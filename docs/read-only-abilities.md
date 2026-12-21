@@ -1,4 +1,6 @@
-# Bookingistic read-only AI preview
+# Bookingistic read-only AI preview (2.7 prototype)
+
+For the 2.8 release candidate, use [Bookingistic → AI & MCP](ai-mcp-setup.md) for the current setup instructions.
 
 This is the WordPress plugin's first piece of the shared WordPressistic AI architecture. Bookingistic owns service rules and availability. The official WordPress MCP Adapter is an optional transport; the plugin does not set up a server, connect an AI account, or send site data to an AI provider by itself. Bridgistic support requires independent discovery and invocation testing.
 
