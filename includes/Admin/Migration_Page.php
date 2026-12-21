@@ -20,12 +20,12 @@ final class Migration_Page {
 
 	/** Run on the submenu's load hook, before WordPress sends its admin header. */
 	public static function maybe_preview(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Checked before handling the uploaded data.
-		if ( 'POST' !== ( $_SERVER['REQUEST_METHOD'] ?? '' ) || ! isset( $_POST['bookingistic_migration_preview'] ) ) {
+		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only checking whether the preview was requested; the upload handler verifies the nonce before reading the file.
+		if ( 'POST' !== $method || ! isset( $_POST['bookingistic_migration_preview'] ) ) {
 			return;
 		}
 		Capabilities::verify( Capabilities::MANAGE );
-		check_admin_referer( 'bookingistic_migration_preview', '_bookingistic_migration_nonce' );
 		self::$result = self::preview_upload();
 	}
 
@@ -80,7 +80,7 @@ final class Migration_Page {
 			[
 				'name' => 'Amelia',
 				'status' => __( 'Manual from Services', 'bookingistic' ),
-				'note' => __( 'Copy standalone services from Amelia → Services. Keep its full backup separate; events, packages and employee overrides are not mapped.', 'bookingistic' ),
+				'note' => __( 'Copy standalone services from Amelia → Services. Do not upload an .AMELIAFILE backup; it can contain bookings, customer records and financial data.', 'bookingistic' ),
 				'url' => 'https://wpamelia.com/documentation/services/',
 				'label' => __( 'Amelia service guide', 'bookingistic' ),
 			],
@@ -116,7 +116,9 @@ final class Migration_Page {
 	}
 
 	private static function preview_upload(): array {
-		// The caller checks capability and nonce. Only a PHP-managed temporary upload may be read.
+		// Require a valid preview nonce immediately before touching the upload superglobal.
+		check_admin_referer( 'bookingistic_migration_preview', '_bookingistic_migration_nonce' );
+		// Only a PHP-managed temporary upload may be read.
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- All used fields are validated below; the temporary path is server-generated.
 		$file = $_FILES['bookingistic_service_csv'] ?? null;
 		$error = [ 'file_error' => 'upload', 'records' => 0, 'rows' => [] ];

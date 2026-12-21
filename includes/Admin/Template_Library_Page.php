@@ -36,27 +36,20 @@ class Template_Library_Page {
 	];
 
 	public static function render(): void {
-		$elementor_ready = did_action( 'elementor/loaded' ) > 0;
+		$elementor_ready     = did_action( 'elementor/loaded' ) > 0;
 		$integration_enabled = 'no' !== get_option( 'bookingistic_elementor_enabled', 'yes' );
-		$can_import = $elementor_ready && $integration_enabled;
-		$services        = Service_Repository::all( [ 'status' => 'active' ] );
-		$created_id      = isset( $_GET['template_draft'] ) ? absint( wp_unslash( $_GET['template_draft'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only success notice.
+		$can_import          = $elementor_ready && $integration_enabled;
+		$services            = $can_import ? Service_Repository::all( [ 'status' => 'active' ] ) : [];
+		$created_id          = isset( $_GET['template_draft'] ) ? absint( wp_unslash( $_GET['template_draft'] ) ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only success notice.
+
 		Admin_Assets::page_header(
 			__( 'Page Templates', 'bookingistic' ),
-			__( 'Browse 15 editable Elementor Free landing pages. Create a draft preview, then customize it before publishing.', 'bookingistic' ),
-			[],
-			[ [ 'label' => __( '15 Free Templates', 'bookingistic' ) ] ]
+			__( 'Start with a landing page for your business. Create a private draft, preview it, then make it yours in Elementor.', 'bookingistic' )
 		);
 
-		if ( $created_id && 'draft' === get_post_status( $created_id ) ) {
+		if ( $created_id && 'draft' === get_post_status( $created_id ) && 'page' === get_post_type( $created_id ) && current_user_can( 'edit_post', $created_id ) ) {
 			$elementor_edit_url = add_query_arg( [ 'post' => $created_id, 'action' => 'elementor' ], admin_url( 'post.php' ) );
 			echo '<div class="notice notice-success" role="status" aria-live="polite" aria-atomic="true"><p>' . esc_html__( 'Your Elementor landing page draft is ready.', 'bookingistic' ) . ' <a href="' . esc_url( get_preview_post_link( $created_id ) ) . '">' . esc_html__( 'Preview the landing page', 'bookingistic' ) . '</a> · <a href="' . esc_url( $elementor_edit_url ) . '">' . esc_html__( 'Edit with Elementor', 'bookingistic' ) . '</a></p></div>';
-		}
-		if ( ! $elementor_ready ) {
-			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Install and activate Elementor Free to create and preview these landing pages. Bookingistic does not require Elementor Pro.', 'bookingistic' ) . '</p></div>';
-		} elseif ( ! $integration_enabled ) {
-			$integrations_url = add_query_arg( 'page', 'bookingistic-integrations', admin_url( 'admin.php' ) );
-			echo '<div class="notice notice-warning"><p>' . esc_html__( 'Enable the Bookingistic Elementor integration to create landing page drafts with the booking form.', 'bookingistic' ) . ' <a href="' . esc_url( $integrations_url ) . '">' . esc_html__( 'Open Integrations', 'bookingistic' ) . '</a></p></div>';
 		}
 
 		$groups = [];
@@ -64,53 +57,96 @@ class Template_Library_Page {
 			$path = BOOKINGISTIC_DIR . 'assets/elementor-templates/' . $key . '.json';
 			$raw  = is_readable( $path ) ? file_get_contents( $path ) : false;
 			$data = is_string( $raw ) ? json_decode( $raw, true ) : null;
-			if ( ! is_array( $data ) || empty( $data['content'] ) ) {
+			if ( ! is_array( $data ) || empty( $data['content'] ) || ! is_array( $data['content'] ) ) {
 				continue;
 			}
-			$copy = self::preview_copy( $data['content'] );
+			$copy   = self::preview_copy( $data['content'] );
 			$colors = self::preview_colors( $data['content'] );
 			$groups[ $meta[0] ][] = [
-				'key'      => $key,
-				'name'     => $meta[1],
-				'title'    => $copy['title'] ?: $meta[1],
-				'copy'     => $copy['copy'],
-				'button'   => $copy['button'],
-				'content'  => $data['content'],
-				'color'    => $colors[0],
-				'color_b'  => $colors[1],
+				'key'     => $key,
+				'name'    => $meta[1],
+				'title'   => $copy['title'] ?: $meta[1],
+				'copy'    => $copy['copy'],
+				'button'  => $copy['button'],
+				'color'   => $colors[0],
+				'color_b' => $colors[1],
 			];
 		}
 
 		echo '<div class="bookingistic-template-gallery">';
+		if ( ! $groups ) {
+			echo '<div class="notice notice-warning inline"><p>' . esc_html__( 'No page templates could be loaded. Check that the bundled Elementor templates are present in your Bookingistic installation.', 'bookingistic' ) . '</p></div></div>';
+			return;
+		}
+
+		$template_count = array_sum( array_map( 'count', $groups ) );
+		echo '<section class="bookingistic-template-intro" aria-labelledby="bookingistic-template-intro-title"><div><h2 id="bookingistic-template-intro-title">' . esc_html__( 'Find a starting design', 'bookingistic' ) . '</h2>';
+		/* translators: %s: number of available templates. */
+		echo '<p>' . esc_html( sprintf( _n( '%s starter layout. The preview shows the design, not live availability.', '%s starter layouts. The previews show the designs, not live availability.', $template_count, 'bookingistic' ), number_format_i18n( $template_count ) ) ) . '</p></div>';
+		echo '<ol class="bookingistic-template-steps"><li>' . esc_html__( 'Choose a design', 'bookingistic' ) . '</li><li>' . esc_html__( 'Link a service if you want', 'bookingistic' ) . '</li><li>' . esc_html__( 'Create and review the draft', 'bookingistic' ) . '</li></ol></section>';
+		$appearance_url = add_query_arg( 'page', Appearance_Page::PAGE_SLUG, admin_url( 'admin.php' ) );
+		echo '<p class="bookingistic-template-alternative"><a href="' . esc_url( $appearance_url ) . '">' . esc_html__( 'Looking for form designs?', 'bookingistic' ) . '</a> ' . esc_html__( 'Appearance changes the booking form and calendar styles. Page Templates create separate draft pages.', 'bookingistic' ) . '</p>';
+
+		echo '<div class="bookingistic-template-setup">';
+		if ( ! $elementor_ready ) {
+			echo '<p><strong>' . esc_html__( 'Elementor Free required', 'bookingistic' ) . '</strong> ' . esc_html__( 'You can browse layouts now. Activate Elementor Free to create a landing page draft. Elementor Pro is not required.', 'bookingistic' ) . '</p>';
+			if ( current_user_can( 'install_plugins' ) ) {
+				echo '<a class="button button-secondary" href="' . esc_url( admin_url( 'plugin-install.php?s=Elementor&tab=search&type=term' ) ) . '">' . esc_html__( 'Get Elementor Free', 'bookingistic' ) . '</a>';
+			}
+		} elseif ( ! $integration_enabled ) {
+			$integrations_url = add_query_arg( 'page', 'bookingistic-integrations', admin_url( 'admin.php' ) );
+			echo '<p><strong>' . esc_html__( 'Elementor integration off', 'bookingistic' ) . '</strong> ' . esc_html__( 'Enable the Bookingistic Elementor integration to create drafts.', 'bookingistic' ) . '</p><a class="button button-secondary" href="' . esc_url( $integrations_url ) . '">' . esc_html__( 'Open Integrations', 'bookingistic' ) . '</a>';
+		} elseif ( ! $services ) {
+			$services_url = add_query_arg( 'page', 'bookingistic-services', admin_url( 'admin.php' ) );
+			echo '<p id="bookingistic-template-service-help"><strong>' . esc_html__( 'No active services', 'bookingistic' ) . '</strong> ' . esc_html__( 'You can still create a draft. Add or activate a service, then select it in the Bookingistic form widget before publishing.', 'bookingistic' ) . '</p><a class="button button-secondary" href="' . esc_url( $services_url ) . '">' . esc_html__( 'Open Services', 'bookingistic' ) . '</a>';
+		} else {
+			echo '<p id="bookingistic-template-service-help"><strong>' . esc_html__( 'Ready to create drafts', 'bookingistic' ) . '</strong> ' . esc_html__( 'Linking an active service configures the form in this draft only. It does not create or change a service. If you skip this, configure the form in Elementor before publishing.', 'bookingistic' ) . '</p>';
+		}
+		echo '</div>';
+
+		echo '<nav class="bookingistic-template-nav" aria-label="' . esc_attr__( 'Jump to a template category', 'bookingistic' ) . '"><ul>';
 		foreach ( $groups as $family => $templates ) {
-			echo '<section class="bookingistic-template-family"><h2>' . esc_html( $family ) . '</h2><div class="bookingistic-template-grid">';
+			$id = 'bookingistic-template-category-' . sanitize_title( $family );
+			echo '<li><a href="#' . esc_attr( $id ) . '">' . esc_html( $family ) . ' <span aria-hidden="true">' . esc_html( number_format_i18n( count( $templates ) ) ) . '</span></a></li>';
+		}
+		echo '</ul></nav>';
+
+		foreach ( $groups as $family => $templates ) {
+			$id = 'bookingistic-template-category-' . sanitize_title( $family );
+			echo '<section class="bookingistic-template-family" aria-labelledby="' . esc_attr( $id ) . '"><h2 id="' . esc_attr( $id ) . '" tabindex="-1">' . esc_html( $family ) . '</h2><div class="bookingistic-template-grid">';
 			foreach ( $templates as $template ) {
-				self::render_card( $template, $services, $elementor_ready, $integration_enabled );
+				self::render_card( $template, $services, $can_import );
 			}
 			echo '</div></section>';
 		}
 		echo '</div>';
 	}
 
-	private static function render_card( array $template, array $services, bool $elementor_ready, bool $integration_enabled ): void {
-		echo '<article class="bookingistic-template-card"><div class="bookingistic-template-demo" style="--template-color:' . esc_attr( $template['color'] ) . ';--template-color-b:' . esc_attr( $template['color_b'] ) . '"><div class="bookingistic-template-demo__inner"><strong>' . esc_html( $template['title'] ) . '</strong><span>' . esc_html( $template['copy'] ) . '</span><em>' . esc_html( $template['button'] ?: __( 'Choose a time', 'bookingistic' ) ) . '</em></div><div class="bookingistic-template-demo__form"><b>' . esc_html__( 'Booking form', 'bookingistic' ) . '</b><span>' . esc_html__( 'Date · Available time', 'bookingistic' ) . '</span></div></div>';
-		echo '<h3>' . esc_html( $template['name'] ) . '</h3><p>' . esc_html( $template['title'] ) . '</p>';
-		if ( $elementor_ready && $integration_enabled ) {
+	private static function render_card( array $template, array $services, bool $can_import ): void {
+		$id = 'bookingistic-template-' . $template['key'];
+		echo '<article class="bookingistic-template-card" aria-labelledby="' . esc_attr( $id ) . '">';
+		echo '<div class="bookingistic-template-demo" aria-hidden="true" style="--template-color:' . esc_attr( $template['color'] ) . ';--template-color-b:' . esc_attr( $template['color_b'] ) . '">';
+		echo '<div class="bookingistic-template-demo__inner"><strong>' . esc_html( $template['title'] ) . '</strong><span>' . esc_html( $template['copy'] ) . '</span><em>' . esc_html( $template['button'] ?: __( 'Choose a time', 'bookingistic' ) ) . '</em></div>';
+		echo '<div class="bookingistic-template-demo__form"><b>' . esc_html__( 'Booking form', 'bookingistic' ) . '</b><span>' . esc_html__( 'Choose a date', 'bookingistic' ) . '</span><span>' . esc_html__( 'Pick a time', 'bookingistic' ) . '</span></div></div>';
+		echo '<div class="bookingistic-template-card__body"><div class="bookingistic-template-card__meta">' . esc_html__( 'Landing page · Elementor Free', 'bookingistic' ) . '</div>';
+		echo '<h3 id="' . esc_attr( $id ) . '">' . esc_html( $template['name'] ) . '</h3><p>' . esc_html( $template['title'] ) . '</p>';
+
+		if ( $can_import ) {
 			echo '<form method="post" action="' . esc_url( admin_url( 'admin.php?page=bookingistic-templates' ) ) . '">';
 			wp_nonce_field( 'bookingistic_template_import', '_bookingistic_template_nonce' );
 			echo '<input type="hidden" name="bookingistic_admin_action" value="bookingistic_template_import"><input type="hidden" name="template_key" value="' . esc_attr( $template['key'] ) . '">';
-			echo '<label class="screen-reader-text" for="service-' . esc_attr( $template['key'] ) . '">' . esc_html__( 'Optional service mapping', 'bookingistic' ) . '</label><select id="service-' . esc_attr( $template['key'] ) . '" name="service_slug"><option value="">' . esc_html__( 'Leave form unconfigured for now', 'bookingistic' ) . '</option>';
-			foreach ( $services as $service ) {
-				echo '<option value="' . esc_attr( $service['slug'] ) . '">' . esc_html( $service['name'] ) . '</option>';
+			if ( $services ) {
+				echo '<label for="' . esc_attr( $id . '-service' ) . '">' . esc_html__( 'Link an active service (optional)', 'bookingistic' ) . '</label><select id="' . esc_attr( $id . '-service' ) . '" name="service_slug" aria-describedby="bookingistic-template-service-help"><option value="">' . esc_html__( 'Configure the form later', 'bookingistic' ) . '</option>';
+				foreach ( $services as $service ) {
+					echo '<option value="' . esc_attr( $service['slug'] ) . '">' . esc_html( $service['name'] ) . '</option>';
+				}
+				echo '</select>';
 			}
-			echo '</select><button type="submit" class="button button-primary">' . esc_html__( 'Create preview draft', 'bookingistic' ) . '</button></form>';
-		} elseif ( $elementor_ready ) {
-			$integrations_url = add_query_arg( 'page', 'bookingistic-integrations', admin_url( 'admin.php' ) );
-			echo '<a class="button button-secondary" href="' . esc_url( $integrations_url ) . '">' . esc_html__( 'Enable Elementor Integration', 'bookingistic' ) . '</a>';
+			echo '<button type="submit" class="button button-primary">' . esc_html__( 'Create preview draft', 'bookingistic' ) . '<span class="screen-reader-text">: ' . esc_html( $template['name'] ) . '</span></button></form>';
 		} else {
-			echo '<a class="button button-secondary" href="' . esc_url( admin_url( 'plugin-install.php?s=Elementor&tab=search&type=term' ) ) . '">' . esc_html__( 'Get Elementor Free', 'bookingistic' ) . '</a>';
+			echo '<span class="bookingistic-template-card__status">' . esc_html__( 'Design preview only', 'bookingistic' ) . '</span>';
 		}
-		echo '</article>';
+		echo '</div></article>';
 	}
 
 	public static function maybe_import(): void {
