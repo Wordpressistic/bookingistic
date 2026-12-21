@@ -92,6 +92,11 @@
 		if (!root) return;
 
 		const titleEl = document.querySelector('[data-bookingistic-calendar-title]');
+		const calendarDate = value => {
+			const [year, month, day] = value.split('-').map(Number);
+			return new Date(year, month - 1, day);
+		};
+		const initialDay = () => cfg.calendarDay ? calendarDate(cfg.calendarDay) : new Date();
 		const filters = {};
 		document.querySelectorAll('[data-bookingistic-calendar-filter]').forEach(sel => {
 			filters[sel.dataset.bookingisticCalendarFilter] = '';
@@ -103,8 +108,9 @@
 
 		const state = {
 			view: 'month',
-			cursor: new Date(),
+			cursor: initialDay(),
 			events: [],
+			request: 0,
 		};
 
 		document.querySelectorAll('[data-bookingistic-calendar-view]').forEach(btn => {
@@ -119,7 +125,7 @@
 		document.querySelector('[data-bookingistic-calendar-prev]').addEventListener('click', () => { shift(-1); });
 		document.querySelector('[data-bookingistic-calendar-next]').addEventListener('click', () => { shift(1); });
 		document.querySelector('[data-bookingistic-calendar-today]').addEventListener('click', () => {
-			state.cursor = new Date(); render();
+			state.cursor = initialDay(); render();
 		});
 
 		function shift(dir) {
@@ -145,6 +151,7 @@
 		}
 
 		async function fetchEvents() {
+			const request = ++state.request;
 			const [from, to] = rangeForCurrentView();
 			const params = new URLSearchParams({ from: ymd(from), to: ymd(to) });
 			for (const [k, v] of Object.entries(filters)) if (v) params.append(k, v);
@@ -153,22 +160,24 @@
 				const res = await fetch(apiUrl('calendar/events', params), { headers: { 'X-WP-Nonce': cfg.nonce } });
 				const data = await res.json();
 				if (!res.ok) throw new Error(data?.message || i18n.errorGeneric);
+				if (request !== state.request) return;
 				state.events = data.events || [];
 				draw();
 			} catch (e) {
+				if (request !== state.request) return;
 				root.innerHTML = `<div class="bookingistic-calendar__error">${escapeHtml(e.message || i18n.errorGeneric)}</div>`;
 			}
 		}
 
 		function eventsForDay(date) {
 			const key = ymd(date);
-			return state.events.filter(e => (e.start || '').slice(0, 10) === key);
+			return state.events.filter(e => e.operator_date === key);
 		}
 
 		function eventBadge(e) {
 			const c = STATUS_COLORS[e.status] || STATUS_COLORS.pending;
 			const start = e.start ? new Date(e.start) : null;
-			const time = start ? fmtTime(start) : '';
+			const time = e.operator_start || (start ? fmtTime(start) : '');
 			return `<button type="button" class="bookingistic-calendar__event"
 				data-bookingistic-event="${e.id}"
 				style="background:${c.bg};color:${c.fg}"
@@ -184,7 +193,16 @@
 			else if (state.view === 'day') drawDay();
 			else drawList();
 			root.querySelectorAll('[data-bookingistic-event]').forEach(btn => {
-				btn.addEventListener('click', () => openDetail(parseInt(btn.dataset.bookingisticEvent, 10)));
+				btn.addEventListener('click', () => {
+					const event = state.events.find(item => item.id === Number(btn.dataset.bookingisticEvent));
+					if (!event) return;
+					openDetail(event, async movedDate => {
+						state.cursor = calendarDate(movedDate);
+						titleEl.focus();
+						await fetchEvents();
+						document.querySelector('[data-bookingistic-calendar-notice]').textContent = i18n.moveSaved;
+					});
+				});
 			});
 		}
 
@@ -198,7 +216,7 @@
 			let html = `<div class="bookingistic-calendar__grid bookingistic-calendar__grid--month">`;
 			for (const d of i18n.dows) html += `<div class="bookingistic-calendar__dow">${escapeHtml(d)}</div>`;
 			for (let i = 0; i < startDow; i++) html += `<div class="bookingistic-calendar__cell bookingistic-calendar__cell--blank"></div>`;
-			const today = ymd(new Date());
+			const today = ymd(initialDay());
 			for (let day = 1; day <= daysInMonth; day++) {
 				const dt = new Date(y, m, day);
 				const evts = eventsForDay(dt);
@@ -245,7 +263,7 @@
 				const start = new Date(e.start);
 				const end = e.end ? new Date(e.end) : null;
 				html += `<button type="button" class="bookingistic-calendar__day-event" data-bookingistic-event="${e.id}" style="border-left-color:${c.fg}">
-					<span class="bookingistic-calendar__day-time">${escapeHtml(fmtTime(start))}${end ? ' – ' + escapeHtml(fmtTime(end)) : ''}</span>
+					<span class="bookingistic-calendar__day-time">${escapeHtml(e.operator_start || fmtTime(start))}${end ? ' – ' + escapeHtml(e.operator_end || fmtTime(end)) : ''}</span>
 					<span class="bookingistic-calendar__day-title">${escapeHtml(e.customer_name)} · ${escapeHtml(e.service_name)}</span>
 					<span class="bookingistic-pill bookingistic-pill--${escapeHtml(e.status)}">${escapeHtml(e.status)}</span>
 				</button>`;
@@ -267,7 +285,7 @@
 			for (const e of evts) {
 				const start = new Date(e.start);
 				html += `<tr>
-					<td>${escapeHtml(start.toLocaleString())}</td>
+					<td>${escapeHtml(e.operator_date + ' ' + (e.operator_start || fmtTime(start)))}</td>
 					<td>${escapeHtml(e.customer_name)}</td>
 					<td>${escapeHtml(e.service_name)}</td>
 					<td><span class="bookingistic-pill bookingistic-pill--${escapeHtml(e.status)}">${escapeHtml(e.status)}</span></td>
@@ -284,51 +302,155 @@
 	}
 
 	/* ===== Booking detail modal ===== */
-	function openDetail(bookingId) {
+	async function openDetail(event, onMoved) {
 		const modal = document.querySelector('[data-bookingistic-modal]');
-		if (!modal) {
-			window.location.href = `${cfg.bookingsUrl}&view=${bookingId}`;
+		if (!modal || typeof modal.showModal !== 'function') {
+			window.location.href = `${cfg.bookingsUrl}&view=${event.id}`;
 			return;
 		}
 		const body = modal.querySelector('[data-bookingistic-modal-body]');
-		body.innerHTML = `<p class="bookingistic-muted">${i18n.loading || 'Loading…'}</p>`;
-		modal.hidden = false;
+		const generation = Number(modal.dataset.request || 0) + 1;
+		modal.dataset.request = generation;
+		body.innerHTML = `<p role="status" class="bookingistic-muted">${escapeHtml(i18n.loading)}</p>`;
+		const notice = document.querySelector('[data-bookingistic-calendar-notice]');
+		notice.textContent = '';
+		modal.showModal();
+		try {
+			const response = await fetch(apiUrl(`bookings/${event.id}`), { headers: { 'X-WP-Nonce': cfg.nonce } });
+			const b = await response.json();
+			if (!response.ok) throw new Error(b?.message || i18n.errorGeneric);
+			if (!modal.open || Number(modal.dataset.request) !== generation) return;
+			const start = b.start_datetime ? new Date(b.start_datetime.replace(' ', 'T') + 'Z') : null;
+			const end = b.end_datetime ? new Date(b.end_datetime.replace(' ', 'T') + 'Z') : null;
+			const current = event.start === b.start_datetime?.replace(' ', 'T') + 'Z';
+			const when = current && event.operator_date ? event.operator_date + ' · ' + event.operator_start : (start?.toLocaleString() || '—');
+			const until = current ? event.operator_end : end?.toLocaleString();
+			body.innerHTML = `
+				<h2>${escapeHtml(b.service?.name || 'Booking')} <span class="bookingistic-pill bookingistic-pill--${escapeHtml(b.status)}">${escapeHtml(b.status)}</span></h2>
+				<dl class="bookingistic-detail">
+					<dt>When</dt><dd>${escapeHtml(when)}${until ? ' – ' + escapeHtml(until) : ''}</dd>
+					<dt>Customer</dt><dd><strong>${escapeHtml(b.customer?.full_name || '')}</strong><br><a href="mailto:${escapeHtml(b.customer?.email || '')}">${escapeHtml(b.customer?.email || '')}</a></dd>
+					<dt>Phone</dt><dd>${escapeHtml(b.customer?.phone || '—')}</dd>
+					<dt>Source</dt><dd>${escapeHtml(b.source || '—')}</dd>
+					<dt>Notes</dt><dd>${escapeHtml(b.notes || '—')}</dd>
+					<dt>Internal</dt><dd>${escapeHtml(b.internal_notes || '—')}</dd>
+				</dl>
+				<p>
+					<a class="button button-primary" href="${escapeHtml(cfg.bookingsUrl)}&amp;view=${Number(b.id)}">Open full record</a>
+					<a class="button" href="${escapeHtml(cfg.customersUrl)}&amp;view=${Number(b.customer_id)}">View customer</a>
+				</p>
+			`;
+			if (event.can_reschedule && ['confirmed', 'rescheduled'].includes(b.status) && b.start_datetime) {
+				bindMoveForm(modal, body, b, onMoved);
+			}
+		} catch (error) {
+			if (modal.open && Number(modal.dataset.request) === generation) {
+				body.innerHTML = `<p role="alert" class="bookingistic-muted">${escapeHtml(error.message || i18n.errorGeneric)}</p>`;
+			}
+		}
+	}
 
-		fetch(apiUrl(`bookings/${bookingId}`), { headers: { 'X-WP-Nonce': cfg.nonce } })
-			.then(r => r.json())
-			.then(b => {
-				const start = b.start_datetime ? new Date(b.start_datetime.replace(' ', 'T') + 'Z') : null;
-				const end = b.end_datetime ? new Date(b.end_datetime.replace(' ', 'T') + 'Z') : null;
-				body.innerHTML = `
-					<h2>${escapeHtml(b.service?.name || 'Booking')} <span class="bookingistic-pill bookingistic-pill--${escapeHtml(b.status)}">${escapeHtml(b.status)}</span></h2>
-					<dl class="bookingistic-detail">
-						<dt>When</dt><dd>${start ? escapeHtml(start.toLocaleString()) : '—'}${end ? ' – ' + escapeHtml(end.toLocaleString()) : ''}</dd>
-						<dt>Customer</dt><dd><strong>${escapeHtml(b.customer?.full_name || '')}</strong><br><a href="mailto:${escapeHtml(b.customer?.email || '')}">${escapeHtml(b.customer?.email || '')}</a></dd>
-						<dt>Phone</dt><dd>${escapeHtml(b.customer?.phone || '—')}</dd>
-						<dt>Source</dt><dd>${escapeHtml(b.source || '—')}</dd>
-						<dt>Notes</dt><dd>${escapeHtml(b.notes || '—')}</dd>
-						<dt>Internal</dt><dd>${escapeHtml(b.internal_notes || '—')}</dd>
-					</dl>
-					<p>
-						<a class="button button-primary" href="${cfg.bookingsUrl}&view=${b.id}">Open full record</a>
-						<a class="button" href="${cfg.customersUrl}&view=${b.customer_id}">View customer</a>
-					</p>
-				`;
-			})
-			.catch(() => {
-				body.innerHTML = `<p class="bookingistic-muted">${i18n.errorGeneric}</p>`;
-			});
+	function bindMoveForm(modal, body, booking, onMoved) {
+		body.insertAdjacentHTML('beforeend', `
+			<form class="bookingistic-move" aria-labelledby="bookingistic-move-title">
+				<h3 id="bookingistic-move-title">${escapeHtml(i18n.reschedule)}</h3>
+				<p>${escapeHtml(i18n.rescheduleHelp)}</p>
+				<div class="bookingistic-move__inputs">
+					<label>${escapeHtml(i18n.moveDate)}<input type="date" name="date" required></label>
+					<button type="button" class="button" data-check-times>${escapeHtml(i18n.checkTimes)}</button>
+					<label>${escapeHtml(i18n.moveSlot)} <select name="slot" required disabled></select></label>
+					<button type="submit" class="button button-primary" disabled>${escapeHtml(i18n.confirmMove)}</button>
+				</div>
+				<p class="bookingistic-move__message" role="status" aria-live="polite"></p>
+			</form>
+		`);
+		const form = body.querySelector('.bookingistic-move');
+		const date = form.elements.date;
+		const times = form.elements.slot;
+		const check = form.querySelector('[data-check-times]');
+		const save = form.querySelector('[type="submit"]');
+		const message = form.querySelector('[role="status"]');
+		const close = modal.querySelector('[data-bookingistic-modal-close]');
+		const movePath = `calendar/bookings/${Number(booking.id)}/move`;
+		let lookup = 0;
+		function announce(text, error = false) {
+			message.toggleAttribute('data-error', error);
+			message.textContent = text;
+		}
+		function resetTimes() {
+			times.replaceChildren(new Option(i18n.selectTime, ''));
+			times.disabled = true;
+			save.disabled = true;
+		}
+		resetTimes();
+		date.addEventListener('change', () => {
+			lookup++;
+			resetTimes();
+			check.disabled = false;
+			announce('');
+		});
+		times.addEventListener('change', () => { save.disabled = !times.value; });
+		check.addEventListener('click', async () => {
+			if (!date.reportValidity()) return;
+			const request = ++lookup;
+			resetTimes();
+			check.disabled = true;
+			announce(i18n.checkingTimes);
+			try {
+				const response = await fetch(apiUrl(movePath, new URLSearchParams({date: date.value})), {
+					headers: { 'X-WP-Nonce': cfg.nonce }, cache: 'no-store',
+				});
+				const data = await response.json();
+				if (request !== lookup || !modal.open || !form.isConnected) return;
+				if (!response.ok) throw new Error(data?.message || i18n.moveCheckError);
+				for (const slot of data.slots) {
+					times.add(new Option(`${slot.label} · ${data.timezone}`, slot.start_utc));
+				}
+				times.disabled = !data.slots.length;
+				announce(data.slots.length ? i18n.moveTimesReady : i18n.noMoveTimes);
+			} catch (error) {
+				if (request === lookup) announce(error.message || i18n.moveCheckError, true);
+			} finally {
+				if (request === lookup) check.disabled = false;
+			}
+		});
+		form.addEventListener('submit', async e => {
+			e.preventDefault();
+			if (!times.value || modal.dataset.saving) return;
+			const newTime = times.value;
+			modal.dataset.saving = '1';
+			date.disabled = times.disabled = check.disabled = save.disabled = close.disabled = true;
+			announce(i18n.moveSaving);
+			try {
+				const response = await fetch(apiUrl(movePath), {
+					method: 'POST',
+					headers: { 'X-WP-Nonce': cfg.nonce, 'Content-Type': 'application/json' },
+					body: JSON.stringify({expected_start_utc: booking.start_datetime, start_utc: newTime}),
+				});
+				const data = await response.json();
+				if (!response.ok || data?.start_utc !== newTime) {
+					throw new Error(data?.message || i18n.moveSaveError);
+				}
+				modal.close();
+				void onMoved(date.value);
+			} catch (error) {
+				announce(error.message || i18n.moveSaveError, true);
+				resetTimes();
+			} finally {
+				delete modal.dataset.saving;
+				date.disabled = check.disabled = close.disabled = false;
+			}
+		});
 	}
 
 	function bindModal() {
 		const modal = document.querySelector('[data-bookingistic-modal]');
 		if (!modal) return;
-		modal.querySelectorAll('[data-bookingistic-modal-close]').forEach(el => {
-			el.addEventListener('click', () => { modal.hidden = true; });
+		modal.querySelector('[data-bookingistic-modal-close]').addEventListener('click', () => {
+			if (!modal.dataset.saving) modal.close();
 		});
-		document.addEventListener('keydown', e => {
-			if (e.key === 'Escape' && !modal.hidden) modal.hidden = true;
-		});
+		modal.addEventListener('cancel', e => { if (modal.dataset.saving) e.preventDefault(); });
+		modal.addEventListener('click', e => { if (e.target === modal && !modal.dataset.saving) modal.close(); });
 	}
 
 	/* ===== Repeatable date-range rows (staff days off, settings holidays) ===== */

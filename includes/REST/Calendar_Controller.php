@@ -12,10 +12,12 @@
 
 namespace Bookingistic\REST;
 
+use Bookingistic\Booking\Calendar_Reschedule;
 use Bookingistic\Database\Booking_Repository;
 use Bookingistic\Database\Customer_Repository;
 use Bookingistic\Database\Service_Repository;
 use Bookingistic\Database\Staff_Repository;
+use Bookingistic\Helpers\Date_Time;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -39,19 +41,53 @@ class Calendar_Controller {
 				],
 			]
 		);
+		register_rest_route(
+			BOOKINGISTIC_REST_NAMESPACE,
+			'/calendar/bookings/(?P<id>\d+)/move',
+			[
+				[
+					'methods'             => \WP_REST_Server::READABLE,
+					'callback'            => [ self::class, 'move_slots' ],
+					'permission_callback' => [ REST_Controller::class, 'require_manage' ],
+					'args'                => [
+						'date' => [ 'required' => true, 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ],
+					],
+				],
+				[
+					'methods'             => \WP_REST_Server::CREATABLE,
+					'callback'            => [ self::class, 'move_booking' ],
+					'permission_callback' => [ REST_Controller::class, 'require_manage' ],
+					'args'                => [
+						'expected_start_utc' => [ 'required' => true, 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ],
+						'start_utc'          => [ 'required' => true, 'type' => 'string', 'sanitize_callback' => 'sanitize_text_field' ],
+					],
+				],
+			]
+		);
+	}
+
+	public static function move_slots( \WP_REST_Request $req ) {
+		return rest_ensure_response( Calendar_Reschedule::slots( (int) $req['id'], (string) $req['date'] ) );
+	}
+
+	public static function move_booking( \WP_REST_Request $req ) {
+		return rest_ensure_response( Calendar_Reschedule::apply( (int) $req['id'], (string) $req['expected_start_utc'], (string) $req['start_utc'] ) );
 	}
 
 	public static function events( \WP_REST_Request $req ) {
 		$from = (string) $req->get_param( 'from' );
 		$to   = (string) $req->get_param( 'to' );
 
-		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $from ) || ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $to ) ) {
+		$zone      = Date_Time::site_timezone();
+		$range_min = self::calendar_date( $from, $zone );
+		$range_max = self::calendar_date( $to, $zone );
+		if ( ! $range_min || ! $range_max || $range_min > $range_max || $range_min->diff( $range_max )->days > 62 ) {
 			return new \WP_Error( 'invalid_range', __( 'Invalid date range.', 'bookingistic' ), [ 'status' => 422 ] );
 		}
 
 		$args = [
-			'from'           => $from . ' 00:00:00',
-			'to'             => $to . ' 23:59:59',
+			'from'           => $range_min->setTimezone( Date_Time::utc() )->format( 'Y-m-d H:i:s' ),
+			'to'             => $range_max->modify( '+1 day' )->setTimezone( Date_Time::utc() )->modify( '-1 second' )->format( 'Y-m-d H:i:s' ),
 			'per_page'       => 500,
 			'orderby'        => 'start_datetime',
 			'order'          => 'ASC',
@@ -81,11 +117,17 @@ class Calendar_Controller {
 			$customer = $customer_cache[ $b['customer_id'] ];
 			$staff    = $b['staff_id'] ? $staff_cache[ $b['staff_id'] ] : null;
 
+			$local_start = Date_Time::from_utc( $b['start_datetime'], $zone );
+			$time_format = get_option( 'time_format', 'g:i a' ) . ' (P)';
+			$local_end   = $b['end_datetime'] ? Date_Time::from_utc( $b['end_datetime'], $zone ) : null;
 			$events[] = [
 				'id'             => (int) $b['id'],
 				'title'          => trim( ( $customer['full_name'] ?? __( 'Unknown', 'bookingistic' ) ) . ' · ' . ( $service['name'] ?? '' ), ' ·' ),
 				'start'          => str_replace( ' ', 'T', $b['start_datetime'] ) . 'Z',
 				'end'            => $b['end_datetime'] ? str_replace( ' ', 'T', $b['end_datetime'] ) . 'Z' : null,
+				'operator_date'  => $local_start->format( 'Y-m-d' ),
+				'operator_start' => wp_date( $time_format, $local_start->getTimestamp(), $zone ),
+				'operator_end'   => $local_end ? wp_date( $time_format, $local_end->getTimestamp(), $zone ) : '',
 				'status'         => $b['status'],
 				'payment_status' => $b['payment_status'],
 				'service_name'   => $service['name'] ?? '',
@@ -95,6 +137,7 @@ class Calendar_Controller {
 				'customer_name'  => $customer['full_name'] ?? '',
 				'customer_email' => $customer['email'] ?? '',
 				'customer_id'    => (int) $b['customer_id'],
+				'can_reschedule' => Calendar_Reschedule::can_offer( $b ),
 				'admin_url'      => admin_url( 'admin.php?page=bookingistic-bookings&view=' . (int) $b['id'] ),
 			];
 		}
@@ -108,4 +151,13 @@ class Calendar_Controller {
 			]
 		);
 	}
+	private static function calendar_date( string $value, \DateTimeZone $timezone ): ?\DateTimeImmutable {
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/D', $value ) || ! checkdate( (int) substr( $value, 5, 2 ), (int) substr( $value, 8, 2 ), (int) substr( $value, 0, 4 ) ) ) {
+			return null;
+		}
+
+		$date = \DateTimeImmutable::createFromFormat( '!Y-m-d', $value, $timezone );
+		return $date ?: null;
+	}
+
 }

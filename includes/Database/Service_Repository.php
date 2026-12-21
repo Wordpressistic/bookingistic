@@ -98,6 +98,39 @@ class Service_Repository {
 		return self::find( (int) $wpdb->insert_id );
 	}
 
+	/**
+	 * An import uses an exact, unique slug. No fallback suffix or overwrite is
+	 * allowed, including when two operators apply the same file concurrently.
+	 *
+	 * @return string created, duplicate, or failed.
+	 */
+	public static function create_inactive_from_csv( array $service ): string {
+		global $wpdb;
+		$slug = $service['slug'];
+		$now  = current_time( 'mysql', true );
+		$previous_suppression = $wpdb->suppress_errors();
+		try {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Bounded import into our own table; cache invalidated below.
+			$ok = $wpdb->insert( self::table(), [
+				'name'             => $service['name'],
+				'slug'             => $slug,
+				'duration_minutes' => $service['duration_minutes'],
+				'price'            => $service['price'],
+				'status'           => 'inactive',
+				'created_at'       => $now,
+				'updated_at'       => $now,
+			], [ '%s', '%s', '%d', '%s', '%s', '%s', '%s' ] );
+		} finally {
+			$wpdb->suppress_errors( $previous_suppression );
+		}
+
+		wp_cache_delete( 'last_changed', Cache::SERVICES );
+		if ( false !== $ok ) {
+			return 'created';
+		}
+		return self::find_by_slug( $slug ) ? 'duplicate' : 'failed';
+	}
+
 	public static function update( int $id, array $data ) {
 		global $wpdb;
 		$existing = self::find( $id );

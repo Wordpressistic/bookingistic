@@ -8,6 +8,8 @@
 namespace Bookingistic\Admin;
 
 use Bookingistic\Core\Capabilities;
+use Bookingistic\Database\Service_Repository;
+use Bookingistic\Integrations\Migration\Service_CSV_Import;
 use Bookingistic\Integrations\Migration\Service_CSV_Preview;
 
 defined( 'ABSPATH' ) || exit;
@@ -17,16 +19,64 @@ final class Migration_Page {
 	public const SLUG = 'bookingistic-migration';
 
 	private static ?array $result = null;
+	private static ?array $applied = null;
+	private static string $digest = '';
 
 	/** Run on the submenu's load hook, before WordPress sends its admin header. */
 	public static function maybe_preview(): void {
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only checking whether the preview was requested; the upload handler verifies the nonce before reading the file.
-		if ( 'POST' !== $method || ! isset( $_POST['bookingistic_migration_preview'] ) ) {
+		if ( 'POST' !== $method ) {
 			return;
 		}
-		Capabilities::verify( Capabilities::MANAGE );
-		self::$result = self::preview_upload();
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only dispatching. The chosen handler verifies origin before using upload/selection data.
+		$apply = isset( $_POST['bookingistic_migration_apply'] );
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Only dispatching. The preview nonce is verified below before reading the upload.
+		$preview = isset( $_POST['bookingistic_migration_preview'] );
+		if ( ! $apply && ! $preview ) {
+			return;
+		}
+		Capabilities::verify( $apply ? Capabilities::MANAGE_SERVICES : Capabilities::MANAGE );
+
+		if ( $apply ) {
+			self::apply_upload();
+			return;
+		}
+
+		check_admin_referer( 'bookingistic_migration_preview', '_bookingistic_migration_nonce' );
+		[ self::$result, self::$digest ] = self::read_upload();
+	}
+
+	private static function apply_upload(): void {
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The strictly validated digest is part of the nonce action checked immediately below.
+		$digest_raw = $_POST['bookingistic_review_digest'] ?? null;
+		$digest = is_string( $digest_raw ) ? sanitize_text_field( wp_unslash( $digest_raw ) ) : '';
+		if ( ! preg_match( '/^[0-9a-f]{64}$/D', $digest ) ) {
+			self::$applied = [ 'bad_selection' => true ];
+			return;
+		}
+		check_admin_referer( 'bookingistic_migration_apply_' . $digest, '_bookingistic_migration_apply_nonce' );
+		$consent = isset( $_POST['bookingistic_import_consent'] ) && is_string( $_POST['bookingistic_import_consent'] ) ? sanitize_key( wp_unslash( $_POST['bookingistic_import_consent'] ) ) : '';
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Exact positive integers are validated and cast below before use.
+		$selected = $_POST['bookingistic_import_rows'] ?? null;
+		if ( 'yes' !== $consent || ! is_array( $selected ) || ! $selected || count( $selected ) > Service_CSV_Preview::MAX_RECORDS ) {
+			self::$applied = [ 'bad_selection' => true ];
+			return;
+		}
+		$lines = [];
+		foreach ( $selected as $line ) {
+			if ( ! is_string( $line ) || ! preg_match( '/^[1-9][0-9]{0,4}$/D', $line ) ) {
+				self::$applied = [ 'bad_selection' => true ];
+				return;
+			}
+			$lines[] = (int) $line;
+		}
+		[ $result, $actual_digest ] = self::read_upload();
+		if ( ! $actual_digest || ! hash_equals( $digest, $actual_digest ) ) {
+			self::$applied = [ 'changed_file' => true ];
+			return;
+		}
+
+		self::$applied = Service_CSV_Import::apply( $result, $lines );
 	}
 
 	public static function render(): void {
@@ -37,11 +87,11 @@ final class Migration_Page {
 			__( 'Migration', 'bookingistic' ),
 			__( 'Prepare services from your current booking tool without changing either site.', 'bookingistic' ),
 			[],
-			[ [ 'label' => __( 'Dry run only', 'bookingistic' ) ] ]
+			[ [ 'label' => __( 'Preview, then import inactive services', 'bookingistic' ) ] ]
 		);
 
 		echo '<h2>' . esc_html__( 'Choose your source', 'bookingistic' ) . '</h2>';
-		echo '<p>' . esc_html__( 'These guides help you prepare the three service fields used in the preview. No native vendor importer is included. Raw exports are not accepted.', 'bookingistic' ) . '</p>';
+		echo '<p>' . esc_html__( 'These five guides explain how to prepare a Bookingistic service CSV. This is not a native vendor importer; raw exports and backups are not accepted.', 'bookingistic' ) . '</p>';
 		echo '<div class="bookingistic-template-grid">';
 		foreach ( self::sources() as $source ) {
 			echo '<article class="bookingistic-template-card">';
@@ -65,6 +115,9 @@ final class Migration_Page {
 		echo '<input id="bookingistic-service-csv" name="bookingistic_service_csv" type="file" accept=".csv,text/csv" aria-describedby="bookingistic-migration-file-help" required></p>';
 		submit_button( __( 'Preview services', 'bookingistic' ) );
 		echo '</form>';
+		if ( null !== self::$applied ) {
+			self::render_import_result( self::$applied );
+		}
 		if ( null !== self::$result ) {
 			self::render_result( self::$result );
 		}
@@ -115,30 +168,33 @@ final class Migration_Page {
 		];
 	}
 
-	private static function preview_upload(): array {
-		// Require a valid preview nonce immediately before touching the upload superglobal.
-		check_admin_referer( 'bookingistic_migration_preview', '_bookingistic_migration_nonce' );
+	private static function read_upload(): array {
+		// Both call sites verify a nonce and capability before this reads an upload.
 		// Only a PHP-managed temporary upload may be read.
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- All used fields are validated below; the temporary path is server-generated.
 		$file = $_FILES['bookingistic_service_csv'] ?? null;
 		$error = [ 'file_error' => 'upload', 'records' => 0, 'rows' => [] ];
 		if ( ! is_array( $file ) ) {
-			return $error;
+			return [ $error, '' ];
 		}
 		if ( in_array( $file['error'] ?? null, [ UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ], true ) ) {
 			$error['file_error'] = 'size';
-			return $error;
+			return [ $error, '' ];
 		}
 		if ( UPLOAD_ERR_OK !== ( $file['error'] ?? null ) || ! is_string( $file['name'] ?? null )
 			|| ! is_string( $file['tmp_name'] ?? null ) || ! is_uploaded_file( $file['tmp_name'] )
 			|| 'csv' !== strtolower( pathinfo( $file['name'], PATHINFO_EXTENSION ) ) ) {
-			return $error;
+			return [ $error, '' ];
 		}
 		// This never moves an upload to WordPress media, a persistent location, or an external service.
 		// phpcs:ignore WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Reading a verified PHP temporary upload with a strict byte cap.
 		$csv = file_get_contents( $file['tmp_name'], false, null, 0, Service_CSV_Preview::MAX_BYTES + 1 );
 
-		return is_string( $csv ) ? Service_CSV_Preview::inspect( $csv ) : $error;
+		if ( ! is_string( $csv ) ) {
+			return [ $error, '' ];
+		}
+		$result = Service_CSV_Preview::inspect( $csv );
+		return [ Service_CSV_Import::review( $result, Service_Repository::all() ), hash( 'sha256', $csv ) ];
 	}
 
 	private static function render_result( array $result ): void {
@@ -171,15 +227,32 @@ final class Migration_Page {
 				)
 			)
 		);
-		echo '<p>' . esc_html__( 'Format checks do not detect existing or duplicate services and do not confirm availability.', 'bookingistic' ) . '</p>';
+		echo '<p>' . esc_html__( 'Same-name or same-slug service matches are skipped. This preview does not confirm availability.', 'bookingistic' ) . '</p>';
+		$ready = in_array( 'ready', array_column( $result['rows'], 'import_status' ), true );
+		if ( $ready ) {
+			echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin.php?page=' . self::SLUG ) ) . '">';
+			wp_nonce_field( 'bookingistic_migration_apply_' . self::$digest, '_bookingistic_migration_apply_nonce' );
+			echo '<input type="hidden" name="bookingistic_migration_apply" value="1">';
+			echo '<input type="hidden" name="bookingistic_review_digest" value="' . esc_attr( self::$digest ) . '">';
+		}
 		echo '<table class="widefat striped"><caption class="screen-reader-text">' . esc_html__( 'Service CSV preview results', 'bookingistic' ) . '</caption><thead><tr>';
-		foreach ( [ __( 'Line', 'bookingistic' ), __( 'Service', 'bookingistic' ), __( 'Minutes', 'bookingistic' ), __( 'Price', 'bookingistic' ), __( 'Validation', 'bookingistic' ) ] as $heading ) {
+		foreach ( [ __( 'Import', 'bookingistic' ), __( 'Line', 'bookingistic' ), __( 'Service', 'bookingistic' ), __( 'Minutes', 'bookingistic' ), __( 'Price', 'bookingistic' ), __( 'Validation', 'bookingistic' ) ] as $heading ) {
 			echo '<th scope="col">' . esc_html( $heading ) . '</th>';
 		}
 		echo '</tr></thead><tbody>';
 		foreach ( $result['rows'] as $row ) {
 			$service = $row['service'];
-			echo '<tr><th scope="row">' . esc_html( (string) $row['line'] ) . '</th>';
+			echo '<tr><td>';
+			if ( 'ready' === $row['import_status'] ) {
+				echo '<label><input type="checkbox" name="bookingistic_import_rows[]" value="' . esc_attr( (string) $row['line'] ) . '">';
+				printf( '<span class="screen-reader-text">%s</span>', esc_html( sprintf(
+					/* translators: %d: service CSV line number. */
+					__( 'Select line %d to import', 'bookingistic' ),
+					$row['line']
+				) ) );
+				echo '</label>';
+			}
+			echo '</td><th scope="row">' . esc_html( (string) $row['line'] ) . '</th>';
 			echo '<td>' . esc_html( $service['name'] ?? '—' ) . '</td>';
 			echo '<td>' . esc_html( (string) ( $service['duration_minutes'] ?? '—' ) ) . '</td>';
 			echo '<td>' . esc_html( $service['price'] ?? '—' ) . '</td><td>';
@@ -189,11 +262,43 @@ final class Migration_Page {
 					echo '<li>' . esc_html( $messages[ $error ] ) . '</li>';
 				}
 				echo '</ul>';
+			} elseif ( 'ready' === $row['import_status'] ) {
+				echo esc_html__( 'Ready to import inactive', 'bookingistic' );
+			} elseif ( 'existing' === $row['import_status'] ) {
+				echo esc_html__( 'Skipped: matches an existing service', 'bookingistic' );
+			} elseif ( 'duplicate_csv' === $row['import_status'] ) {
+				echo esc_html__( 'Skipped: name appears earlier in the file', 'bookingistic' );
 			} else {
-				echo esc_html__( 'Format valid', 'bookingistic' );
+				echo esc_html__( 'The normalized service name is empty', 'bookingistic' );
 			}
 			echo '</td></tr>';
 		}
 		echo '</tbody></table>';
+		if ( $ready ) {
+			echo '<h3>' . esc_html__( 'Import the selected lines', 'bookingistic' ) . '</h3>';
+			echo '<p>' . esc_html__( 'Select the reviewed rows above and choose the same CSV again. Imported services are inactive until you activate them. Existing services, appointments and customer records are not changed. To remove an unused import, delete that inactive service individually in Services.', 'bookingistic' ) . '</p>';
+			echo '<p><label for="bookingistic-reviewed-csv">' . esc_html__( 'Select the same CSV file', 'bookingistic' ) . '</label> <input id="bookingistic-reviewed-csv" name="bookingistic_service_csv" type="file" accept=".csv,text/csv" required></p>';
+			echo '<p><label><input type="checkbox" name="bookingistic_import_consent" value="yes" required> ' . esc_html__( 'I reviewed these lines and want to create inactive services.', 'bookingistic' ) . '</label></p>';
+			submit_button( __( 'Create selected inactive services', 'bookingistic' ) );
+			echo '</form>';
+		}
+	}
+
+	private static function render_import_result( array $result ): void {
+		if ( ! empty( $result['bad_selection'] ) || ! empty( $result['changed_file'] ) ) {
+			$message = ! empty( $result['changed_file'] )
+				? __( 'This is not the same file you reviewed. Preview the desired CSV again; no service was created.', 'bookingistic' )
+				: __( 'Select valid lines and confirm that you reviewed them. No service was created.', 'bookingistic' );
+			echo '<div class="notice notice-error inline" role="alert"><p>' . esc_html( $message ) . '</p></div>';
+			return;
+		}
+
+		printf( '<div class="notice notice-info inline" role="status"><p>%s</p></div>', esc_html( sprintf(
+			/* translators: 1: created, 2: duplicates skipped, 3: failed. */
+			__( '%1$d inactive services created; %2$d duplicates skipped; %3$d could not be saved.', 'bookingistic' ),
+			$result['created'],
+			$result['duplicate'],
+			$result['failed']
+		) ) );
 	}
 }

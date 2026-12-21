@@ -374,25 +374,36 @@ h1 .page-title-action {
 .bookingistic-calendar__day-time { font-weight: 600; color: var(--bk-ink); }
 
 /* ===== Modal ===== */
-.bookingistic-modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 9999; }
-.bookingistic-modal[hidden] { display: none !important; }
-.bookingistic-modal__overlay { position: absolute; inset: 0; background: rgba(23, 25, 35, 0.55); backdrop-filter: blur(2px); }
-.bookingistic-modal__panel {
-	position: relative;
+dialog.bookingistic-modal {
 	background: var(--bk-card);
+	color: var(--bk-ink);
+	border: 0;
 	border-radius: 14px;
-	max-width: 520px;
-	width: 90%;
+	width: min(92vw, 540px);
+	max-width: calc(100vw - 24px);
 	max-height: 85vh;
 	overflow: auto;
-	padding: 24px 26px;
+	padding: 0;
 	box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.45);
 }
+dialog.bookingistic-modal::backdrop { background: rgba(23, 25, 35, 0.55); backdrop-filter: blur(2px); }
+.bookingistic-modal__panel { position: relative; padding: 24px 26px; }
 .bookingistic-modal__close {
 	position: absolute; top: 10px; right: 12px;
 	background: transparent; border: 0; cursor: pointer; font-size: 22px; line-height: 1; color: var(--bk-muted);
 }
 .bookingistic-modal__close:hover { color: var(--bk-ink); }
+.bookingistic-calendar__notice:empty,
+.bookingistic-move__message:empty { margin: 0; }
+.bookingistic-move {
+	margin-top: 18px; padding: 16px;
+	background: var(--bk-bg-soft); border: 1px solid var(--bk-line-soft); border-radius: 10px;
+}
+.bookingistic-move h3 { margin: 0 0 8px; }
+.bookingistic-move__inputs { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; }
+.bookingistic-move__inputs label { display: grid; gap: 4px; }
+.bookingistic-move__message[data-error] { color: #a51722; font-weight: 600; }
+@media (max-width: 520px) { .bookingistic-modal__panel { padding: 20px 16px; } }
 
 /* ===== Detail lists ===== */
 .bookingistic-detail { display: grid; grid-template-columns: 110px 1fr; gap: 4px 14px; margin: 14px 0; font-size: 13px; }

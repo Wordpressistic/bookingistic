@@ -13,7 +13,7 @@ defined( 'ABSPATH' ) || exit;
 <div class="wrap bookingistic-wrap bookingistic-calendar-wrap">
 	<header class="bookingistic-calendar__header">
 		<div>
-			<h1 class="bookingistic-calendar__title" data-bookingistic-calendar-title><?php esc_html_e( 'Calendar', 'bookingistic' ); ?></h1>
+			<h1 class="bookingistic-calendar__title" data-bookingistic-calendar-title tabindex="-1"><?php esc_html_e( 'Calendar', 'bookingistic' ); ?></h1>
 		</div>
 		<div class="bookingistic-calendar__nav">
 			<button type="button" class="button" data-bookingistic-calendar-prev>‹</button>
@@ -69,13 +69,13 @@ defined( 'ABSPATH' ) || exit;
 		<a class="button button-primary" href="<?php echo esc_url( admin_url( 'admin.php?page=bookingistic-bookings&new=1' ) ); ?>"><?php esc_html_e( 'New booking', 'bookingistic' ); ?></a>
 	</div>
 
+	<p class="bookingistic-calendar__notice" data-bookingistic-calendar-notice role="status"></p>
 	<div class="bookingistic-calendar" data-bookingistic-calendar></div>
 
-	<div class="bookingistic-modal" data-bookingistic-modal hidden role="dialog" aria-modal="true" aria-label="<?php esc_attr_e( 'Booking details', 'bookingistic' ); ?>">
-		<div class="bookingistic-modal__overlay" data-bookingistic-modal-close></div>
+	<dialog class="bookingistic-modal" data-bookingistic-modal aria-label="<?php esc_attr_e( 'Booking details', 'bookingistic' ); ?>">
 		<div class="bookingistic-modal__panel">
 			<button type="button" class="bookingistic-modal__close" data-bookingistic-modal-close aria-label="<?php esc_attr_e( 'Close', 'bookingistic' ); ?>">×</button>
 			<div data-bookingistic-modal-body></div>
 		</div>
-	</div>
+	</dialog>
 </div>
