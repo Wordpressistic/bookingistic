@@ -20,13 +20,27 @@ final class Read_Only_Abilities {
 	public const SERVICES     = 'bookingistic/list-services';
 	public const AVAILABILITY = 'bookingistic/get-availability';
 
+	public const OPTION = 'bookingistic_ai_abilities_enabled';
+
+	/** The constant is an explicit site-operator override, including false. */
+	public static function is_enabled(): bool {
+		if ( defined( 'BOOKINGISTIC_ENABLE_AI_ABILITIES' ) ) {
+			return true === constant( 'BOOKINGISTIC_ENABLE_AI_ABILITIES' );
+		}
+		return 'yes' === get_option( self::OPTION, 'no' );
+	}
+
+	public static function is_supported(): bool {
+		return function_exists( 'wp_register_ability' ) && function_exists( 'wp_register_ability_category' );
+	}
+
 	public static function boot(): void {
-		if ( ! defined( 'BOOKINGISTIC_ENABLE_AI_ABILITIES' ) || true !== BOOKINGISTIC_ENABLE_AI_ABILITIES
-			|| ! function_exists( 'wp_register_ability' ) || ! function_exists( 'wp_register_ability_category' ) ) {
+		if ( ! self::is_enabled() || ! self::is_supported() ) {
 			return;
 		}
 		add_action( 'wp_abilities_api_categories_init', [ self::class, 'register_category' ] );
 		add_action( 'wp_abilities_api_init', [ self::class, 'register_abilities' ] );
+		add_action( 'mcp_adapter_init', [ Read_Only_Server::class, 'register' ] );
 	}
 
 	public static function register_category(): void {
