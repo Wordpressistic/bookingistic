@@ -491,7 +491,7 @@ class Booking_Repository {
 		$rows   = $wpdb->get_results(
 			$wpdb->prepare(
 				"SELECT * FROM %i
-				WHERE status IN ('pending','confirmed')
+				WHERE status IN ('pending','confirmed','rescheduled')
 				AND reminder_sent_at IS NULL
 				AND start_datetime <= %s
 				AND start_datetime > %s

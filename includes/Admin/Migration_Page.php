@@ -47,17 +47,16 @@ final class Migration_Page {
 	}
 
 	private static function apply_upload(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- The strictly validated digest is part of the nonce action checked immediately below.
-		$digest_raw = $_POST['bookingistic_review_digest'] ?? null;
-		$digest = is_string( $digest_raw ) ? sanitize_text_field( wp_unslash( $digest_raw ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- This digest names the nonce action; no upload or selection is used before verification.
+		$digest = isset( $_POST['bookingistic_review_digest'] ) && is_string( $_POST['bookingistic_review_digest'] ) ? sanitize_text_field( wp_unslash( $_POST['bookingistic_review_digest'] ) ) : '';
 		if ( ! preg_match( '/^[0-9a-f]{64}$/D', $digest ) ) {
 			self::$applied = [ 'bad_selection' => true ];
 			return;
 		}
 		check_admin_referer( 'bookingistic_migration_apply_' . $digest, '_bookingistic_migration_apply_nonce' );
 		$consent = isset( $_POST['bookingistic_import_consent'] ) && is_string( $_POST['bookingistic_import_consent'] ) ? sanitize_key( wp_unslash( $_POST['bookingistic_import_consent'] ) ) : '';
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Exact positive integers are validated and cast below before use.
-		$selected = $_POST['bookingistic_import_rows'] ?? null;
+		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The unslashed values must match bounded positive decimal line numbers before use.
+		$selected = isset( $_POST['bookingistic_import_rows'] ) && is_array( $_POST['bookingistic_import_rows'] ) ? wp_unslash( $_POST['bookingistic_import_rows'] ) : [];
 		if ( 'yes' !== $consent || ! is_array( $selected ) || ! $selected || count( $selected ) > Service_CSV_Preview::MAX_RECORDS ) {
 			self::$applied = [ 'bad_selection' => true ];
 			return;
@@ -171,7 +170,7 @@ final class Migration_Page {
 	private static function read_upload(): array {
 		// Both call sites verify a nonce and capability before this reads an upload.
 		// Only a PHP-managed temporary upload may be read.
-		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- All used fields are validated below; the temporary path is server-generated.
+		// phpcs:ignore WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Both private call sites check the appropriate form nonce first. The PHP-managed temporary upload is validated below.
 		$file = $_FILES['bookingistic_service_csv'] ?? null;
 		$error = [ 'file_error' => 'upload', 'records' => 0, 'rows' => [] ];
 		if ( ! is_array( $file ) ) {
