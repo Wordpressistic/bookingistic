@@ -4,7 +4,7 @@ Tags: booking, appointment, appointments, calendar, scheduling
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 8.0
-Stable tag: 2.9.0
+Stable tag: 3.0.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -146,6 +146,13 @@ This plugin can connect to Google Calendar so each staff member can two-way sync
 * Google Privacy Policy: https://policies.google.com/privacy
 
 == Changelog ==
+
+= 3.0.0 =
+* Move an upcoming confirmed or previously rescheduled appointment directly from the booking calendar. Choose a date and business-local time, then confirm the move for the same staff member and service.
+* The booking calendar shows business-local dates and times and distinguishes repeated daylight-saving times by UTC offset.
+* Saving checks current availability and rejects stale or conflicting changes. Existing payment records are left intact, and configured reschedule notifications still apply.
+* Preview a service-only Bookingistic CSV, select the rows you reviewed, then confirm creation as inactive services. Same-name or matching-slug services are skipped; existing rows, bookings and customer records are never overwritten. Vendor backups are not supported.
+* Free forms, page templates, scheduling, current reminders, customer self-service, supported payment paths, webhook relays and optional read-only WordPress MCP remain available on their existing terms.
 
 = 2.9.0 =
 * Corrected release metadata and validated admin request inputs for AI settings, migration previews and webhook setup.

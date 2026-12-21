@@ -20,7 +20,7 @@ class Availability_Engine {
 	/**
 	 * @return array{slots:array<int,array<string,string>>,timezone:string}|\WP_Error
 	 */
-	public static function for_service_date( int $service_id, string $date, int $staff_id = 0, string $customer_tz = '' ) {
+	public static function for_service_date( int $service_id, string $date, int $staff_id = 0, string $customer_tz = '', int $exclude_booking_id = 0 ) {
 		$service = Service_Repository::find( $service_id );
 		if ( ! $service || 'active' !== $service['status'] ) {
 			return new \WP_Error( 'service_not_found', __( 'Service not found.', 'bookingistic' ), [ 'status' => 404 ] );
@@ -45,7 +45,7 @@ class Availability_Engine {
 			if ( ! self::operator_day_is_open( $operator_date, $settings, $staff_id ) ) {
 				continue;
 			}
-			if ( self::staff_day_is_limited( $staff_id, $operator_date, $operator_tz ) ) {
+			if ( self::staff_day_is_limited( $staff_id, $operator_date, $operator_tz, $exclude_booking_id ) ) {
 				continue;
 			}
 			$window = self::resolve_working_window( (int) $day->format( 'N' ), $settings, $staff_id );
@@ -86,6 +86,9 @@ class Availability_Engine {
 		$range_start = gmdate( 'Y-m-d H:i:s', strtotime( $candidates[0]['start_utc'] . ' UTC' ) - ( (int) $service['buffer_before'] * MINUTE_IN_SECONDS ) );
 		$range_end   = gmdate( 'Y-m-d H:i:s', strtotime( end( $candidates )['end_utc'] . ' UTC' ) + ( (int) $service['buffer_after'] * MINUTE_IN_SECONDS ) );
 		$existing    = Booking_Repository::in_range( $service_id, $staff_id, $range_start, $range_end );
+		if ( $exclude_booking_id > 0 ) {
+			$existing = array_values( array_filter( $existing, static fn( array $booking ): bool => (int) $booking['id'] !== $exclude_booking_id ) );
+		}
 		$existing    = apply_filters( 'bookingistic_external_busy_intervals', $existing, $staff_id );
 		$available   = [];
 		foreach ( $candidates as $slot ) {

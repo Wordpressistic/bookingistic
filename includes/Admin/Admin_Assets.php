@@ -7,6 +7,8 @@
 
 namespace Bookingistic\Admin;
 
+use Bookingistic\Helpers\Date_Time;
+
 defined( 'ABSPATH' ) || exit;
 
 class Admin_Assets {
@@ -105,10 +107,25 @@ class Admin_Assets {
 				'nonce'        => wp_create_nonce( 'wp_rest' ),
 				'bookingsUrl'  => admin_url( 'admin.php?page=bookingistic-bookings' ),
 				'customersUrl' => admin_url( 'admin.php?page=bookingistic-customers' ),
+				'calendarDay'  => wp_date( 'Y-m-d', time(), Date_Time::site_timezone() ),
 				'i18n'         => [
 					'loading'      => __( 'Loading…', 'bookingistic' ),
 					'noEvents'     => __( 'No bookings in this range.', 'bookingistic' ),
 					'errorGeneric' => __( 'Could not load bookings.', 'bookingistic' ),
+					'reschedule' => __( 'Move appointment', 'bookingistic' ),
+					'rescheduleHelp' => __( 'Choose a new time for the same staff member and service. Times use the business timezone. Existing payment records stay unchanged; configured reschedule notifications still apply.', 'bookingistic' ),
+					'moveDate' => __( 'New date', 'bookingistic' ),
+					'moveSlot' => __( 'Available time', 'bookingistic' ),
+					'checkTimes' => __( 'Check available times', 'bookingistic' ),
+					'selectTime' => __( 'Select a time', 'bookingistic' ),
+					'confirmMove' => __( 'Confirm new time', 'bookingistic' ),
+					'checkingTimes' => __( 'Checking available times…', 'bookingistic' ),
+					'noMoveTimes' => __( 'No available times. Try another date.', 'bookingistic' ),
+					'moveTimesReady' => __( 'Available times loaded. Select a time, then confirm.', 'bookingistic' ),
+					'moveSaving' => __( 'Saving the new time…', 'bookingistic' ),
+					'moveSaved' => __( 'Appointment moved. Current calendar filters still apply.', 'bookingistic' ),
+					'moveCheckError' => __( 'Could not check times. Try again.', 'bookingistic' ),
+					'moveSaveError' => __( 'Could not confirm the new time. Refresh the booking before trying again.', 'bookingistic' ),
 					'dows'         => [
 						__( 'Mon', 'bookingistic' ),
 						__( 'Tue', 'bookingistic' ),

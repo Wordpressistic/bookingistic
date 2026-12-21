@@ -119,6 +119,14 @@ class Booking_Repository {
 		return $row ? self::normalize( $row ) : null;
 	}
 
+	/** Read the current booking while holding the slot transaction locks. */
+	public static function find_for_slot_update( int $id ): ?array {
+		global $wpdb;
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Transactional read and row lock; cached data cannot establish the current booking state.
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE id = %d FOR UPDATE', self::table(), $id ), ARRAY_A );
+		return $row ? self::normalize( $row ) : null;
+	}
+
 	public static function find_by_token( string $field, string $token ): ?array {
 		global $wpdb;
 		if ( ! in_array( $field, [ 'cancel_token', 'reschedule_token' ], true ) ) {

@@ -2,6 +2,13 @@
 
 All notable changes to Bookingistic are documented here (mirroring the WordPress.org `readme.txt` changelog). Releases are tagged `vX.Y.Z` on GitHub with downloadable zips; version snapshots live on the `release/X.Y.Z` branches.
 
+## 3.0.0 — unreleased
+
+* Added keyboard-accessible calendar rescheduling for upcoming confirmed or previously rescheduled appointments without changing their assigned service, staff, customer, or payment records.
+* Calendar views now use the Bookingistic business timezone for day boundaries and show UTC offsets.
+* The move uses existing slot locks and validation, detects stale original times and conflicts, and dispatches the established reschedule event only after commit.
+* Added explicit review-and-apply for selected service-only CSV rows. Imports create only inactive services and skip duplicates without overwriting existing records.
+
 ## 2.7.0 — 2026-12-11
 
 * Fixed: availability, booking admission and signed rescheduling now apply service before/after buffers using half-open interval boundaries; shared-staff conflicts are checked across services.

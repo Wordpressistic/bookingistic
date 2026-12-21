@@ -1,13 +1,13 @@
 # Bookingistic 3.0 and Pro release plan
 
-This is a plan, not a list of released features. The self-hosted plugin and hosted Bookingistic workspace have separate pricing, code, and entitlements. The hosted AppSumo deal does not include or imply a WordPress Pro license.
+This is a release plan. The 3.0 release candidate implements calendar rescheduling and reviewed, inactive-only Bookingistic CSV import; distribution and the later Pro/hosted items described below are not implied by the candidate. The self-hosted plugin and hosted Bookingistic workspace have separate pricing, code, and entitlements. The hosted AppSumo deal does not include or imply a WordPress Pro license.
 
 ## Reusable workflows found in the G2A comparison
 
 | Workflow | Bookingistic now | Next implementation |
 |---|---|---|
-| Service migration | Five vendor guides and service-only CSV validation, no vendor import | Preview a versioned Amelia catalog fixture first. Verify a supported Bookly service source before claiming an importer; appointment history is not a catalog. Consider FluentBooking's calendar/event export as a second file-based source. Later require explicit selection, duplicate-safe apply, and scoped undo. |
-| Front-desk calendar | Month, week, day and list views plus staff, service and status filters | Accessible calendar rescheduling with a keyboard/dialog path, a fresh availability check and an explicit conflict result. Don't replace the calendar. |
+| Service migration | Five manual vendor guides and service-only CSV validation; 3.0 candidate adds selected, inactive-only import | Preview a versioned Amelia catalog fixture first. Verify a supported Bookly service source before claiming an importer; appointment history is not a catalog. Consider FluentBooking's calendar/event export as a second file-based source. The portable path requires selection and skips duplicates. Staff, bookings, vendor payloads and automatic undo remain outside this candidate. |
+| Front-desk calendar | Month, week, day and list views plus staff, service and status filters | 3.0 candidate: keyboard-accessible dialog for an upcoming confirmed or rescheduled appointment, same staff and service, in the business timezone. The server rechecks current availability and rejects stale or conflicting moves. |
 | Multiple reminders | One existing reminder workflow | Independently tracked offsets, deduplication and reschedule protection. Keep the existing reminder free. |
 | Membership offers | No verified plan-discount bridge in 2.8 | Optional Memberistic rules, with tested permissions, eligibility, exception handling and refunds. |
 | AI operations | Optional read-only service and availability tools | Private review-only proposals, then explicit operator approval for limited moves or messaging. |
