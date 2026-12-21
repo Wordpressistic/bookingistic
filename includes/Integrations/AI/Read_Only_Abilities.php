@@ -59,7 +59,7 @@ final class Read_Only_Abilities {
 				'input_schema'     => self::object_schema( [
 					'offset' => [ 'type' => 'integer', 'minimum' => 0, 'default' => 0 ],
 					'limit'  => [ 'type' => 'integer', 'minimum' => 1, 'maximum' => 50, 'default' => 20 ],
-				] ),
+				] ) + [ 'default' => [] ],
 				'output_schema'    => self::object_schema( [
 					'timezone' => [ 'type' => 'string' ],
 					'has_more' => [ 'type' => 'boolean' ],

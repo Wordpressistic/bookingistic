@@ -150,6 +150,7 @@ namespace {
 		t_check( "$name is read-only and MCP-discoverable, not registered for core REST", true === $ability['meta']['annotations']['readonly'] && true === $ability['meta']['mcp']['public'] && false === $ability['meta']['show_in_rest'] );
 		t_check( "$name rejects unknown input properties", false === $ability['input_schema']['additionalProperties'] );
 	}
+	t_check( 'omitted service-list arguments use the core empty-object default', [] === $registered['bookingistic/list-services']['input_schema']['default'] );
 	$permission = $registered['bookingistic/list-services']['permission_callback'];
 	t_check( 'anonymous callers fail permission', ! call_user_func( $permission ) );
 	$GLOBALS['ability_logged_in'] = true;
