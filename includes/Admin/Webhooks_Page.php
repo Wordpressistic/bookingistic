@@ -29,19 +29,29 @@ final class Webhooks_Page {
 	public static function save(): void {
 		Capabilities::verify( Capabilities::MANAGE );
 		check_admin_referer( 'bookingistic_save_webhook' );
-		$current = Outbound_Webhooks::settings();
-		$enabled = isset( $_POST['bookingistic_webhook_enabled'] ) && '1' === $_POST['bookingistic_webhook_enabled'];
-		$url_input = isset( $_POST['bookingistic_webhook_url'] ) && is_string( $_POST['bookingistic_webhook_url'] )
-			? trim( wp_unslash( $_POST['bookingistic_webhook_url'] ) )
-			: '';
-		$remove = isset( $_POST['bookingistic_webhook_remove'] ) && '1' === $_POST['bookingistic_webhook_remove'];
-		$events = isset( $_POST['bookingistic_webhook_events'] ) && is_array( $_POST['bookingistic_webhook_events'] )
-			? array_values( array_intersect( Outbound_Webhooks::available_events(), array_filter( wp_unslash( $_POST['bookingistic_webhook_events'] ), 'is_string' ) ) )
+		$current       = Outbound_Webhooks::settings();
+		$enabled       = isset( $_POST['bookingistic_webhook_enabled'] ) && '1' === $_POST['bookingistic_webhook_enabled'];
+		$remove        = isset( $_POST['bookingistic_webhook_remove'] ) && '1' === $_POST['bookingistic_webhook_remove'];
+		$posted_events = isset( $_POST['bookingistic_webhook_events'] ) && is_array( $_POST['bookingistic_webhook_events'] )
+			? map_deep( wp_unslash( $_POST['bookingistic_webhook_events'] ), 'sanitize_text_field' )
 			: [];
+		$events = array_values( array_intersect( Outbound_Webhooks::available_events(), array_filter( $posted_events, 'is_string' ) ) );
 		if ( $remove ) {
 			$enabled = false;
 			$url     = '';
 		} else {
+			$url_input = '';
+			if ( isset( $_POST['bookingistic_webhook_url'] ) ) {
+				if ( ! is_string( $_POST['bookingistic_webhook_url'] ) ) {
+					self::redirect( 'invalid_destination' );
+				}
+				// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- The original is compared only to reject rewritten inputs; only the sanitized, allowlisted URL can be saved.
+				$candidate = trim( wp_unslash( $_POST['bookingistic_webhook_url'] ) );
+				$url_input = sanitize_url( $candidate, [ 'https' ] );
+				if ( $url_input !== $candidate ) {
+					self::redirect( 'invalid_destination' );
+				}
+			}
 			$url = '' === $url_input ? (string) ( $current['url'] ?? '' ) : Outbound_Webhooks::destination( $url_input );
 			if ( ( '' !== $url_input && '' === $url ) || ( $enabled && ! Outbound_Webhooks::destination( $url ) ) ) {
 				self::redirect( 'invalid_destination' );
