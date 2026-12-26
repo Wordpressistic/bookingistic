@@ -2,6 +2,22 @@
 
 All notable changes to Bookingistic are documented here (mirroring the WordPress.org `readme.txt` changelog). Releases are tagged `vX.Y.Z` on GitHub with downloadable zips; version snapshots live on the `release/X.Y.Z` branches.
 
+## 2.9.0
+
+* Redesigned the Page Templates gallery for the 15 existing Elementor Free landing pages, with category navigation, clearer design previews, and a responsive layout.
+* Added setup guidance for sites with Elementor inactive, the Elementor integration disabled, or no active services. Site owners can link an active service or create a private draft and configure its form later.
+* Show draft preview and Elementor editor links only to users who can edit the draft page.
+
+## 2.8.0 — 2026-12-21
+
+* Validated admin request inputs for AI settings, migration previews and webhook setup.
+* Prevented duplicate booking confirmations when WooCommerce reports the same payment more than once.
+* Added site-local AI & MCP settings for optional read-only service and availability tools.
+* Added opt-in outbound webhooks and relay guidance for Zapier, Zoho CRM and Google Sheets.
+* Added five migration-source guides and a read-only services CSV preview. No native import or hosted app update is included.
+
+Released to the WordPress.org plugin directory in SVN revision r3882396.
+
 ## 2.7.0 — 2026-12-11
 
 * Fixed: availability, booking admission and signed rescheduling now apply service before/after buffers using half-open interval boundaries; shared-staff conflicts are checked across services.

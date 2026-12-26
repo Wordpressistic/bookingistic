@@ -145,14 +145,30 @@ This plugin can connect to Google Calendar so each staff member can two-way sync
 * Google Terms of Service: https://policies.google.com/terms
 * Google Privacy Policy: https://policies.google.com/privacy
 
+**Outbound booking webhooks (optional)**
+
+Delivery is off by default. To opt in, go to Bookingistic → Webhooks, enable a receiver, and choose the booking events to send. Turn delivery off or remove the receiver on the same screen.
+
+* What it is used for — sending booking confirmations, reschedules, and cancellations to an automation receiver you configure. You can also queue a synthetic test event.
+* What data is sent — the event ID and type, UTC event time, and a test flag, plus the site's booking ID, service ID, and available UTC start and end times. The payload excludes customer names, email addresses, phone numbers, notes, staff IDs, and payment details.
+* Where data is sent — your configured Zapier Catch Hook at hooks.zapier.com or another public HTTPS receiver explicitly allowed by the site operator. Any onward delivery to Zoho CRM, Google Sheets, or other services is handled by your relay configuration.
+* Zapier Terms of Service — https://zapier.com/legal/terms-of-service
+* Zapier Privacy Policy — https://zapier.com/privacy
+* For another receiver, review its terms of service and privacy policy before enabling delivery.
+
 == Changelog ==
 
 = 2.9.0 =
-* Corrected release metadata and validated admin request inputs for AI settings, migration previews and webhook setup.
+* Redesigned the Page Templates gallery for the 15 existing Elementor Free landing pages, with category navigation, clearer design previews, and a responsive layout.
+* Added setup guidance for sites with Elementor inactive, the Elementor integration disabled, or no active services. Site owners can link an active service or create a private draft and configure its form later.
+* Show draft preview and Elementor editor links only to users who can edit the draft page.
+
+= 2.8.0 =
+* Validated admin request inputs for AI settings, migration previews and webhook setup.
+* Prevented duplicate booking confirmations when WooCommerce reports the same payment more than once.
 * Added site-local AI & MCP settings for optional read-only service and availability tools.
 * Added opt-in outbound webhooks and relay guidance for Zapier, Zoho CRM and Google Sheets.
 * Added five migration-source guides and a read-only services CSV preview. No native import or hosted app update is included.
-
 
 = 2.7.0 =
 * Fixed: availability, booking admission and signed rescheduling now apply service buffers using half-open interval boundaries and account for shared staff across services.
